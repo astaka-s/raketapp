@@ -22,6 +22,9 @@ export interface Venue {
   id: string;
   name: string;
   area: string;
+  /** Location, for filtering venues near the player's city. */
+  lat: number;
+  lng: number;
   timezone: "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
   utcOffsetHours: number;
   openHour: number;
@@ -107,6 +110,29 @@ export const LEVELS: Array<{ id: LevelId; min: number; max: number }> = [
 export const SKILLS = ["serve", "volley", "bandeja", "vibora", "lob", "wall", "positioning"] as const;
 export type Skill = (typeof SKILLS)[number];
 
+/** Cities a player can pick in account settings, with a central point for distance. */
+export const cities = [
+  { id: "jakarta-selatan", name: "Jakarta Selatan", lat: -6.2615, lng: 106.8106 },
+  { id: "jakarta-pusat", name: "Jakarta Pusat", lat: -6.1805, lng: 106.8284 },
+  { id: "tangerang-selatan", name: "Tangerang Selatan", lat: -6.2886, lng: 106.7179 },
+  { id: "depok", name: "Depok", lat: -6.4025, lng: 106.7942 },
+  { id: "bekasi", name: "Bekasi", lat: -6.2383, lng: 106.9756 },
+  { id: "bogor", name: "Bogor", lat: -6.5971, lng: 106.806 },
+  { id: "denpasar", name: "Denpasar", lat: -8.6705, lng: 115.2126 },
+  { id: "badung", name: "Badung", lat: -8.5819, lng: 115.1771 },
+  { id: "surabaya", name: "Surabaya", lat: -7.2575, lng: 112.7521 },
+] as const;
+export type CityId = (typeof cities)[number]["id"];
+
+/** Straight-line distance in km (haversine); road distance comes from a maps API later. */
+export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
 /** The venues the sample owner manages (Venue C belongs to someone else). */
 export const OWNED_VENUE_IDS = ["a", "b"];
 
@@ -115,6 +141,8 @@ export const venues: Venue[] = [
     id: "a",
     name: "Venue A",
     area: "Kemang, Jakarta Selatan",
+    lat: -6.2607,
+    lng: 106.8137,
     timezone: "Asia/Jakarta",
     utcOffsetHours: 7,
     openHour: 7,
@@ -129,6 +157,8 @@ export const venues: Venue[] = [
     id: "b",
     name: "Venue B",
     area: "BSD, Tangerang Selatan",
+    lat: -6.3016,
+    lng: 106.6522,
     timezone: "Asia/Jakarta",
     utcOffsetHours: 7,
     openHour: 7,
@@ -151,6 +181,8 @@ export const venues: Venue[] = [
     id: "c",
     name: "Venue C",
     area: "Canggu, Bali",
+    lat: -8.6478,
+    lng: 115.1385,
     timezone: "Asia/Makassar",
     utcOffsetHours: 8,
     openHour: 7,
@@ -173,10 +205,10 @@ export const courts: Court[] = [
   { id: "c2", venueId: "c", name: "2", type: "outdoor" },
 ];
 
-export const ME = "rina";
+export const ME = "daniel";
 
 export const players: Player[] = [
-  { id: "rina", name: "Rina", rating: 262, reliability: 64, side: "right", playWindows: ["evening", "morning"], homeVenueIds: ["a", "b"] },
+  { id: "daniel", name: "Daniel", rating: 262, reliability: 64, side: "right", playWindows: ["evening", "morning"], homeVenueIds: ["a", "b"] },
   { id: "dimas", name: "Dimas", rating: 270, reliability: 80, side: "left", playWindows: ["evening"], homeVenueIds: ["a"] },
   { id: "bayu", name: "Bayu", rating: 251, reliability: 72, side: "left", playWindows: ["evening", "afternoon"], homeVenueIds: ["a", "b"] },
   { id: "sari", name: "Sari", rating: 240, reliability: 55, side: "right", playWindows: ["morning"], homeVenueIds: ["b"] },
@@ -348,8 +380,42 @@ const fixedReservations: Reservation[] = [
   { id: "x-1", courtId: "a3", start: "2026-12-22T00:00:00Z", end: "2026-12-22T02:00:00Z", kind: "block" },
   { id: "k-1", courtId: "a1", start: "2026-12-26T01:00:00Z", end: "2026-12-26T05:00:00Z", kind: "competition", label: "Americano" },
   { id: "k-2", courtId: "a2", start: "2026-12-26T01:00:00Z", end: "2026-12-26T05:00:00Z", kind: "competition", label: "Americano" },
-  { id: "m-rina", courtId: "a3", start: "2026-12-23T12:00:00Z", end: "2026-12-23T13:30:00Z", kind: "booking", label: "Rina" },
+  { id: "m-daniel", courtId: "a3", start: "2026-12-23T12:00:00Z", end: "2026-12-23T13:30:00Z", kind: "booking", label: "Daniel" },
 ];
+
+/**
+ * A coaching clinic: a group session a coach books first (which takes a court),
+ * then fills by inviting players or letting them join. Different from mabar,
+ * which players host. The coach sets the seat count when creating it.
+ */
+export interface Clinic {
+  id: string;
+  coachId: string;
+  venueId: string;
+  courtId: string;
+  start: string;
+  end: string;
+  seats: number;
+  /** The coach's fee per player, whole rupiah. */
+  feePerPlayer: number;
+  /** Who it is pitched at; undefined means any level. */
+  level?: LevelId;
+  focus: Skill;
+  /** Player ids already in the clinic. */
+  joined: string[];
+}
+
+export const clinics: Clinic[] = [
+  { id: "c-1", coachId: "arif", venueId: "a", courtId: "a1", start: "2026-12-24T11:00:00Z", end: "2026-12-24T12:30:00Z", seats: 4, feePerPlayer: 200_000, level: "bronze", focus: "bandeja", joined: ["bayu", "tara"] },
+  { id: "c-2", coachId: "maya", venueId: "b", courtId: "b2", start: "2026-12-24T09:00:00Z", end: "2026-12-24T10:30:00Z", seats: 6, feePerPlayer: 175_000, level: "silver", focus: "vibora", joined: ["sari", "adit", "fajar", "gilang", "yoga", "dimas"] },
+  { id: "c-3", coachId: "maya", venueId: "a", courtId: "a3", start: "2026-12-23T10:00:00Z", end: "2026-12-23T11:30:00Z", seats: 4, feePerPlayer: 225_000, level: "silver", focus: "positioning", joined: ["nadia"] },
+  { id: "c-4", coachId: "rendy", venueId: "c", courtId: "c1", start: "2026-12-26T00:00:00Z", end: "2026-12-26T01:30:00Z", seats: 8, feePerPlayer: 150_000, focus: "serve", joined: ["intan", "putri", "tara"] },
+  { id: "c-5", coachId: "arif", venueId: "a", courtId: "a3", start: "2026-12-26T00:00:00Z", end: "2026-12-26T01:00:00Z", seats: 1, feePerPlayer: 450_000, focus: "wall", joined: [] },
+];
+
+export function clinicReservation(c: Clinic): Reservation {
+  return { id: c.id, courtId: c.courtId, start: c.start, end: c.end, kind: "lesson", coachId: c.coachId, label: "Coaching clinic" };
+}
 
 export function venueById(id: string): Venue | undefined {
   return venues.find((v) => v.id === id);
@@ -453,7 +519,7 @@ export function reservationsFor(venueId: string, date: string): Reservation[] {
   const dayStart = atLocal(date, 0, venue.utcOffsetHours);
   const dayEnd = atLocal(addDays(date, 1), 0, venue.utcOffsetHours);
   const list: Reservation[] = [
-    ...fixedReservations.filter(
+    ...[...fixedReservations, ...clinics.map(clinicReservation)].filter(
       (r) => venueCourts.includes(r.courtId) && overlaps(r.start, r.end, dayStart, dayEnd),
     ),
     ...programReservations(venue, date),
@@ -496,7 +562,7 @@ export interface Assessment {
   note: string;
 }
 
-/** Rina's record: the logged-in player in the prototype. */
+/** Daniel's record: the logged-in player in the prototype. */
 export const myRecord = {
   playerId: ME,
   level: "silver" as LevelId,
@@ -532,7 +598,7 @@ export const myRecord = {
 
 export interface ScheduleItem {
   id: string;
-  kind: "court" | "lesson" | "program" | "match";
+  kind: "court" | "lesson" | "clinic" | "program" | "match";
   title: string;
   venueId: string;
   courtId?: string;
@@ -549,7 +615,7 @@ export interface ScheduleItem {
 }
 
 export const mySchedule: ScheduleItem[] = [
-  { id: "s-1", kind: "match", title: "Rina, Dimas, Bayu, Sari", venueId: "a", courtId: "a3", start: "2026-12-23T12:00:00Z", end: "2026-12-23T13:30:00Z", amount: 168_750, code: "RA-7Q4K" },
+  { id: "s-1", kind: "match", title: "Daniel, Dimas, Bayu, Sari", venueId: "a", courtId: "a3", start: "2026-12-23T12:00:00Z", end: "2026-12-23T13:30:00Z", amount: 168_750, code: "RA-7Q4K" },
   { id: "s-2", kind: "lesson", title: "Coach Arif, 1:1", venueId: "a", courtId: "a2", start: "2026-12-23T01:00:00Z", end: "2026-12-23T02:00:00Z", amount: 750_000, code: "RA-2M8D" },
 ];
 
@@ -567,9 +633,9 @@ export interface PastMatch {
 }
 
 export const myMatches: PastMatch[] = [
-  { id: "m-1220", venueId: "a", courtId: "a1", start: "2026-12-20T12:00:00Z", type: "friendly", teamA: ["rina", "dimas"], teamB: ["bayu", "sari"], status: "needs_score" },
-  { id: "m-1213", venueId: "b", courtId: "b2", start: "2026-12-13T11:00:00Z", type: "competitive", teamA: ["rina", "yoga"], teamB: ["adit", "nadia"], status: "confirmed", sets: [[6, 4], [3, 6], [7, 5]], ratingChange: 7 },
-  { id: "m-1206", venueId: "a", courtId: "a2", start: "2026-12-06T12:30:00Z", type: "friendly", teamA: ["rina", "intan"], teamB: ["putri", "dimas"], status: "confirmed", sets: [[2, 6], [4, 6]], ratingChange: -2 },
+  { id: "m-1220", venueId: "a", courtId: "a1", start: "2026-12-20T12:00:00Z", type: "friendly", teamA: ["daniel", "dimas"], teamB: ["bayu", "sari"], status: "needs_score" },
+  { id: "m-1213", venueId: "b", courtId: "b2", start: "2026-12-13T11:00:00Z", type: "competitive", teamA: ["daniel", "yoga"], teamB: ["adit", "nadia"], status: "confirmed", sets: [[6, 4], [3, 6], [7, 5]], ratingChange: 7 },
+  { id: "m-1206", venueId: "a", courtId: "a2", start: "2026-12-06T12:30:00Z", type: "friendly", teamA: ["daniel", "intan"], teamB: ["putri", "dimas"], status: "confirmed", sets: [[2, 6], [4, 6]], ratingChange: -2 },
 ];
 
 export interface OpenMatch {

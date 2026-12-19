@@ -19,7 +19,10 @@ export type IconName =
   | "moon"
   | "clock"
   | "money"
-  | "rules";
+  | "rules"
+  | "user"
+  | "camera"
+  | "image";
 
 const paths: Record<IconName, React.ReactNode> = {
   court: (
@@ -79,6 +82,25 @@ const paths: Record<IconName, React.ReactNode> = {
     <>
       <path d="M5 3h10l4 4v14H5Z" />
       <path d="M9 11h6M9 15h6M9 7h3" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 8h4l2-3h4l2 3h4v12H4Z" />
+      <circle cx="12" cy="14" r="3.5" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3" y="4" width="18" height="16" />
+      <circle cx="8.5" cy="9.5" r="1.5" />
+      <path d="M3 17l5-5 4 4 3-3 6 6" />
     </>
   ),
   money: (

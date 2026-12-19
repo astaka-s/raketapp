@@ -8,20 +8,19 @@ import {
   PROTOTYPE_NOW,
   addMinutes,
   atLocal,
-  courtsOf,
-  isCourtFree,
+  clinicReservation,
   nextDays,
   type Venue,
 } from "@/lib/data";
 import { formatDay, formatIdr, formatTime, formatTzName } from "@/lib/format";
-import { courtPrice, peakKind, shareBp, splitEvenly } from "@/lib/rules";
-import { addScheduleItem, bookingCode, useNowSeconds, usePaymentPolicy } from "@/lib/store";
+import { assignCourt, courtPrice, freeCourtCount, peakKind, shareBp, splitEvenly } from "@/lib/rules";
+import { addScheduleItem, bookingCode, useCreatedClinics, useNowSeconds, usePaymentPolicy } from "@/lib/store";
 import { splitTerms, tierLabel } from "./policy-text";
 
 const DURATIONS = [60, 90, 120];
 export const PAY_METHODS = ["qris", "gopay", "ovo", "dana", "shopeepay", "va", "card"] as const;
 
-type Selection = { courtId: string; hour: number };
+type Selection = { hour: number };
 type Stage = "pick" | "checkout" | "paying" | "done" | "expired";
 
 export function VenueBooking({ venue }: { venue: Venue }) {
@@ -38,14 +37,14 @@ export function VenueBooking({ venue }: { venue: Venue }) {
   const [holdUntil, setHoldUntil] = useState(0);
   const [split, setSplit] = useState(false);
   const [method, setMethod] = useState<(typeof PAY_METHODS)[number]>("qris");
-  const [confirmed, setConfirmed] = useState<{ code: string; paid: number } | null>(null);
+  const [confirmed, setConfirmed] = useState<{ code: string; paid: number; courtName: string } | null>(null);
   const [extra, setExtra] = useState<Array<{ courtId: string; start: string; end: string }>>([]);
   const now = useNowSeconds();
+  const createdClinics = useCreatedClinics();
   const policy = usePaymentPolicy(venue.id);
   const tiers = policy.cancellationTiers;
   const holdSeconds = policy.holdMinutes * 60;
 
-  const courts = courtsOf(venue.id);
   const hours: number[] = [];
   for (let h = venue.openHour; h + minutes / 60 <= venue.closeHour; h++) hours.push(h);
 
@@ -53,8 +52,11 @@ export function VenueBooking({ venue }: { venue: Venue }) {
   // The hold runs out if the user is still deciding when it ends (BK-2).
   const stage: Stage = rawStage === "checkout" && now > 0 && secondsLeft === 0 ? "expired" : rawStage;
 
-  const slotFree = (courtId: string, start: string, end: string) =>
-    isCourtFree(courtId, start, end, extra.map((e, i) => ({ id: `x${i}`, kind: "booking", ...e })));
+  // Include bookings made here and coach-created clinics so free-court counts stay honest.
+  const extraRes = [
+    ...createdClinics.filter((c) => c.venueId === venue.id).map(clinicReservation),
+    ...extra.map((e, i) => ({ id: `x${i}`, kind: "booking" as const, ...e })),
+  ];
 
   const price = selected ? courtPrice(venue, date, selected.hour, minutes) : 0;
   const shares = splitEvenly(price, policy.splitPlayers);
@@ -75,23 +77,30 @@ export function VenueBooking({ venue }: { venue: Venue }) {
 
   const pay = () => {
     if (!selected) return;
+    const court = assignCourt(venue.id, start, end, extraRes);
+    if (!court) {
+      // Every court filled up during the hold; the real hold reserves a court so this cannot happen.
+      setSelected(null);
+      setStage("pick");
+      return;
+    }
     setStage("paying");
     window.setTimeout(() => {
       const code = bookingCode();
       addScheduleItem({
         id: `b-${code}`,
         kind: "court",
-        title: `${venue.name}, ${t("common.court")} ${courts.find((c) => c.id === selected.courtId)?.name}`,
+        title: `${venue.name}, ${t("common.court")} ${court.name}`,
         venueId: venue.id,
-        courtId: selected.courtId,
+        courtId: court.id,
         start,
         end,
         amount: payNow,
         code,
         cancellationTiers: tiers,
       });
-      setExtra((cur) => [...cur, { courtId: selected.courtId, start, end }]);
-      setConfirmed({ code, paid: payNow });
+      setExtra((cur) => [...cur, { courtId: court.id, start, end }]);
+      setConfirmed({ code, paid: payNow, courtName: court.name });
       setStage("done");
     }, 900);
   };
@@ -133,66 +142,48 @@ export function VenueBooking({ venue }: { venue: Venue }) {
           </p>
         </div>
 
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t("book.gridLabel")}>
-          <table className="slot-grid">
-            <caption className="sr-only">{t("book.gridLabel")}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t("book.start")}</th>
-                {courts.map((c) => (
-                  <th key={c.id} scope="col">
-                    {t("common.court")} {c.name}
-                    <span className="muted small" style={{ display: "block", textTransform: "none" }}>
-                      {t(`courtTypes.${c.type}`)}
+        <div className="stack-sm">
+          <h2 className="h3" id="times-heading">
+            {t("book.gridLabel")}
+          </h2>
+          <ul className="time-grid" aria-labelledby="times-heading">
+            {hours.map((h) => {
+              const s = atLocal(date, h, venue.utcOffsetHours);
+              const e = addMinutes(s, minutes);
+              const past = s <= PROTOTYPE_NOW;
+              const free = past ? 0 : freeCourtCount(venue.id, s, e, extraRes);
+              const isSel = selected?.hour === h;
+              return (
+                <li key={h}>
+                  <button
+                    type="button"
+                    className="slot"
+                    disabled={free === 0 || stage === "paying"}
+                    aria-pressed={isSel}
+                    onClick={() => {
+                      setSelected({ hour: h });
+                      setStage("pick");
+                    }}
+                  >
+                    <span className="slot-time">
+                      {formatTime(s, venue.timezone, locale)}–{formatTime(e, venue.timezone, locale)}
                     </span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {hours.map((h) => {
-                const s = atLocal(date, h, venue.utcOffsetHours);
-                const e = addMinutes(s, minutes);
-                const past = s <= PROTOTYPE_NOW;
-                return (
-                  <tr key={h}>
-                    <th scope="row" className="num">
-                      {String(h).padStart(2, "0")}.00
-                    </th>
-                    {courts.map((c) => {
-                      const free = !past && slotFree(c.id, s, e);
-                      const isSel = selected?.courtId === c.id && selected.hour === h;
-                      return (
-                        <td key={c.id}>
-                          <button
-                            type="button"
-                            className="slot"
-                            disabled={!free || stage === "paying"}
-                            aria-pressed={isSel}
-                            onClick={() => {
-                              setSelected({ courtId: c.id, hour: h });
-                              setStage("pick");
-                            }}
-                          >
-                            {free ? (
-                              <>
-                                {formatIdr(courtPrice(venue, date, h, minutes), locale)}
-                                <span className="slot-sub">
-                                  {t(`book.${peakKind(date, h, minutes)}`)}
-                                </span>
-                              </>
-                            ) : (
-                              <>{past ? t("book.past") : t("book.taken")}</>
-                            )}
-                          </button>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    {free > 0 ? (
+                      <>
+                        <span>{formatIdr(courtPrice(venue, date, h, minutes), locale)}</span>
+                        <span className="slot-sub">
+                          {t(`book.${peakKind(date, h, minutes)}`)} ·{" "}
+                          {free === 1 ? t("book.freeCourtsOne") : t("book.freeCourts", { n: free })}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="slot-sub">{past ? t("book.past") : t("book.full")}</span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
 
@@ -207,6 +198,7 @@ export function VenueBooking({ venue }: { venue: Venue }) {
             <p className="big-num" style={{ fontSize: "3rem" }}>
               {confirmed.code}
             </p>
+            <p>{t("book.assignedCourt", { court: confirmed.courtName })}</p>
             <p>{t("book.confirmedBody", { amount: formatIdr(confirmed.paid, locale) })}</p>
             {split ? <p className="hint">{t("book.splitLinksPrototype", { others: policy.splitPlayers - 1 })}</p> : null}
             <div className="btn-row">
@@ -253,7 +245,7 @@ export function VenueBooking({ venue }: { venue: Venue }) {
                 {formatTime(end, venue.timezone, locale)}
               </dd>
               <dt>{t("common.court")}</dt>
-              <dd>{courts.find((c) => c.id === selected.courtId)?.name}</dd>
+              <dd>{t("book.courtAuto")}</dd>
               <dt>{t("book.price")}</dt>
               <dd className="total">{formatIdr(price, locale)}</dd>
             </dl>

@@ -7,6 +7,7 @@
 import {
   LEVELS,
   PROTOTYPE_NOW,
+  addDays,
   addMinutes,
   atLocal,
   coachById,
@@ -19,6 +20,8 @@ import {
   venueById,
   weekdayOf,
   type LevelId,
+  localParts,
+  type Clinic,
   type Player,
   type Reservation,
   type Venue,
@@ -70,6 +73,45 @@ export function courtPrice(venue: Venue, date: string, startHour: number, minute
     total += (peak ? venue.peakPerHour : venue.offPeakPerHour) / 2;
   }
   return total;
+}
+
+/**
+ * BK-2: players book a time at a venue, not a court. The court is assigned
+ * when they pay: the lowest-numbered court free for the whole slot. Anyone
+ * who joins the game later plays on that same court.
+ */
+export function assignCourt(venueId: string, start: string, end: string, extra: Reservation[] = []) {
+  return courtsOf(venueId).find((c) => isCourtFree(c.id, start, end, extra));
+}
+
+/**
+ * AC-4 for routine classes: the court must be free at the class time every week.
+ * The prototype checks the first four weeks of the term; the real reservation
+ * job checks every week before confirming.
+ */
+export function pickRoutineCourt(
+  venueId: string,
+  weekday: number,
+  startHour: number,
+  minutes: number,
+  termStart: string,
+): string | null {
+  const venue = venueById(venueId);
+  if (!venue) return null;
+  let first = termStart;
+  while (weekdayOf(first) !== weekday) first = addDays(first, 1);
+  const weeks = [0, 7, 14, 21].map((d) => addDays(first, d));
+  const court = courtsOf(venueId).find((c) =>
+    weeks.every((date) => {
+      const start = atLocal(date, startHour, venue.utcOffsetHours);
+      return isCourtFree(c.id, start, addMinutes(start, minutes));
+    }),
+  );
+  return court?.id ?? null;
+}
+
+export function freeCourtCount(venueId: string, start: string, end: string, extra: Reservation[] = []): number {
+  return courtsOf(venueId).filter((c) => isCourtFree(c.id, start, end, extra)).length;
 }
 
 /** Whether a slot is all peak, all off-peak, or crosses into peak. */
@@ -254,68 +296,85 @@ export function findAutoMatch(
   return { error: "no_court" };
 }
 
-export interface LessonSlot {
-  start: string;
-  end: string;
-  courtId: string;
+export interface ClinicPrice {
+  /** What each player pays to join. */
+  perPlayer: number;
+  /** The court's price for the clinic's slot. */
+  courtFee: number;
+  /** The part of each seat that goes to the venue. */
+  venuePerSeat: number;
+  /** What the coach pays when booking the clinic. */
+  coachPaysNow: number;
 }
 
-/** CO-9: times when the coach, a court at the chosen venue, and the athlete are all free. */
-export function lessonSlots(
+/**
+ * CO-10 for coaching clinics: the venue's court-fee rule decides who pays the court.
+ * - athlete_pays_both: the court fee is shared over the seats, rounded up so the
+ *   leftover goes to the venue; unfilled seats' shares are the coach's to cover.
+ * - coach_pays_court: the coach pays the court when booking; players pay the coach fee.
+ * - revenue_share: no court fee; the venue keeps its share of every seat.
+ */
+export function clinicPrice(
+  venue: Venue,
+  date: string,
+  startHour: number,
+  minutes: number,
+  seats: number,
+  feePerPlayer: number,
+): ClinicPrice {
+  const courtFee = courtPrice(venue, date, startHour, minutes);
+  switch (venue.courtFeeRule) {
+    case "athlete_pays_both": {
+      const share = Math.ceil(courtFee / seats);
+      return { perPlayer: feePerPlayer + share, courtFee, venuePerSeat: share, coachPaysNow: 0 };
+    }
+    case "coach_pays_court":
+      return { perPlayer: feePerPlayer, courtFee, venuePerSeat: 0, coachPaysNow: courtFee };
+    case "revenue_share": {
+      const coachGets = shareBp(feePerPlayer, 10_000 - venue.revenueShareBp);
+      return { perPlayer: feePerPlayer, courtFee: 0, venuePerSeat: feePerPlayer - coachGets, coachPaysNow: 0 };
+    }
+  }
+}
+
+export function priceOfClinic(clinic: Clinic): ClinicPrice | null {
+  const venue = venueById(clinic.venueId);
+  if (!venue) return null;
+  const { date, hour } = localParts(clinic.start, venue.utcOffsetHours);
+  const minutes = (new Date(clinic.end).getTime() - new Date(clinic.start).getTime()) / 60_000;
+  return clinicPrice(venue, date, hour, minutes, clinic.seats, clinic.feePerPlayer);
+}
+
+export type ClinicError = "past" | "outside_hours" | "coach_busy" | "no_court";
+
+/**
+ * A coach books a clinic before inviting anyone: the coach must be free (with the
+ * travel buffer when the other commitment is at another venue) and a court must be free.
+ */
+export function bookClinic(
   coachId: string,
   venueId: string,
   date: string,
+  startHour: number,
   minutes: number,
-  athleteBusy: Array<{ start: string; end: string }>,
-): LessonSlot[] {
+  extra: Reservation[] = [],
+): { courtId: string; start: string; end: string } | { error: ClinicError } {
   const coach = coachById(coachId);
   const venue = venueById(venueId);
-  if (!coach || !venue) return [];
-  const blocks = coach.availability.filter((a) => a.venueId === venueId && a.weekday === weekdayOf(date));
-  const commitments = coachCommitments(coachId, date);
-  const buffer = coach.travelBufferMin;
-  const out: LessonSlot[] = [];
-  for (const block of blocks) {
-    for (let h = block.startHour; h + minutes / 60 <= block.endHour; h++) {
-      const start = atLocal(date, h, venue.utcOffsetHours);
-      const end = addMinutes(start, minutes);
-      if (start <= PROTOTYPE_NOW) continue;
-      const coachBusy = commitments.some((r) => {
-        const otherVenue = courtsOf(venueId).every((c) => c.id !== r.courtId);
-        // A lesson at another venue blocks the travel buffer on both sides (CO-8).
-        const pad = otherVenue ? buffer : 0;
-        return overlaps(addMinutes(r.start, -pad), addMinutes(r.end, pad), start, end);
-      });
-      if (coachBusy) continue;
-      if (athleteBusy.some((b) => overlaps(b.start, b.end, start, end))) continue;
-      const court = courtsOf(venueId).find((c) => isCourtFree(c.id, start, end));
-      if (court) out.push({ start, end, courtId: court.id });
-    }
-  }
-  return out;
-}
-
-export interface LessonPrice {
-  athletePays: number;
-  coachGets: number;
-  venueGets: number;
-  courtFee: number;
-}
-
-/** CO-10: the venue's court-fee rule decides who pays the court and how the money splits. */
-export function lessonPrice(coachRate: number, venue: Venue, date: string, startHour: number, minutes: number): LessonPrice {
-  const courtFee = courtPrice(venue, date, startHour, minutes);
-  switch (venue.courtFeeRule) {
-    case "athlete_pays_both":
-      return { athletePays: coachRate + courtFee, coachGets: coachRate, venueGets: courtFee, courtFee };
-    case "coach_pays_court":
-      return { athletePays: coachRate, coachGets: coachRate - courtFee, venueGets: courtFee, courtFee };
-    case "revenue_share": {
-      // The coach's part is rounded, so any leftover rupiah goes to the venue.
-      const coachGets = shareBp(coachRate, 10_000 - venue.revenueShareBp);
-      return { athletePays: coachRate, coachGets, venueGets: coachRate - coachGets, courtFee: 0 };
-    }
-  }
+  if (!coach || !venue) return { error: "no_court" };
+  if (startHour < venue.openHour || startHour + minutes / 60 > venue.closeHour) return { error: "outside_hours" };
+  const start = atLocal(date, startHour, venue.utcOffsetHours);
+  const end = addMinutes(start, minutes);
+  if (start <= PROTOTYPE_NOW) return { error: "past" };
+  const busy = [...coachCommitments(coachId, date), ...extra.filter((r) => r.coachId === coachId)].some((r) => {
+    const otherVenue = courtsOf(venueId).every((c) => c.id !== r.courtId);
+    const pad = otherVenue ? coach.travelBufferMin : 0;
+    return overlaps(addMinutes(r.start, -pad), addMinutes(r.end, pad), start, end);
+  });
+  if (busy) return { error: "coach_busy" };
+  const court = assignCourt(venueId, start, end, extra);
+  if (!court) return { error: "no_court" };
+  return { courtId: court.id, start, end };
 }
 
 export interface ClassProposal {

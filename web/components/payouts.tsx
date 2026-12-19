@@ -32,7 +32,7 @@ export function Payouts() {
       {next ? (
         <section className="court stack-sm" aria-labelledby="next-payout">
           <p className="label on-court-2">{t("payouts.next")}</p>
-          <h2 id="next-payout" className="big-num" style={{ fontSize: "clamp(2.6rem, 9vw, 5rem)" }}>
+          <h2 id="next-payout" className="big-num" style={{ fontSize: "clamp(2.3rem, 7vw, 4rem)" }}>
             {formatIdr(next.net, locale)}
           </h2>
           <hr className="service-line" />

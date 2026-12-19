@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import { PROTOTYPE_NOW, courtById, mySchedule, venueById, type ScheduleItem } from "@/lib/data";
 import { formatDay, formatIdr, formatTime, formatTzName } from "@/lib/format";
 import { refundIfCancelledNow } from "@/lib/rules";
-import { removeScheduleItem, useAddedSchedule, usePaymentPolicy } from "@/lib/store";
+import { leaveClinic, removeScheduleItem, useAddedSchedule, usePaymentPolicy } from "@/lib/store";
 import { Dialog } from "./dialog";
 import { hoursText, lastRefundHours } from "./policy-text";
 import { EmptyState } from "./states";
@@ -75,6 +75,8 @@ export function UpcomingList({ limit, emptyAction }: { limit?: number; emptyActi
             canCancel={addedIds.has(ticket.id)}
             onCancel={(refund, noRefundText) => {
               removeScheduleItem(ticket.id);
+              // Cancelling a clinic ticket frees the seat for someone else.
+              if (ticket.kind === "clinic") leaveClinic(ticket.id.replace(/^cl-/, ""));
               setTicket(null);
               setCancelled(
                 refund > 0

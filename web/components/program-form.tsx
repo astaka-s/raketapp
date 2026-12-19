@@ -3,22 +3,29 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
-import { LEVELS, coaches, courtsOf, venues, type LevelId, type Program } from "@/lib/data";
+import { LEVELS, coachById, coaches, venues, type LevelId, type Program } from "@/lib/data";
 import { formatIdr } from "@/lib/format";
+import { pickRoutineCourt } from "@/lib/rules";
 import { addProgram } from "@/lib/store";
 import { weekdayName } from "./program-list";
 
-type Errors = Partial<Record<"name" | "coach" | "term" | "sessions" | "capacity" | "fee", string>>;
+type Errors = Partial<Record<"name" | "coach" | "term" | "sessions" | "capacity" | "fee" | "court", string>>;
 
-/** AC-4: a program by term with schedule, level band, age group, coach, capacity and fee. */
-export function ProgramForm() {
+/**
+ * AC-4: a routine class by term with a weekly schedule, level band, age group, coach,
+ * capacity and fee. Academy admins pick the coach; a coach creating their own class
+ * passes `fixedCoachId`.
+ */
+export function ProgramForm({ fixedCoachId }: { fixedCoachId?: string }) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const [name, setName] = useState("");
   const [level, setLevel] = useState<LevelId>("silver");
   const [ageGroup, setAgeGroup] = useState<"adult" | "junior">("adult");
-  const [venueId, setVenueId] = useState("a");
-  const [coachId, setCoachId] = useState("");
+  const fixedCoach = fixedCoachId ? coachById(fixedCoachId) : undefined;
+  const venueChoices = fixedCoach ? venues.filter((v) => fixedCoach.venueIds.includes(v.id)) : venues;
+  const [venueId, setVenueId] = useState(venueChoices[0].id);
+  const [coachId, setCoachId] = useState(fixedCoachId ?? "");
   const [weekday, setWeekday] = useState(2);
   const [startHour, setStartHour] = useState(19);
   const [minutes, setMinutes] = useState(90);
@@ -49,6 +56,8 @@ export function ProgramForm() {
     const capNum = Number(capacity);
     if (!Number.isInteger(capNum) || capNum < 2 || capNum > 16) next.capacity = t("newProgram.errors.capacity");
     if (!feeNum) next.fee = t("newProgram.errors.fee");
+    const courtId = pickRoutineCourt(venueId, weekday, startHour, minutes, termStart);
+    if (!courtId && !next.term) next.court = t("newProgram.errors.court");
     setErrors(next);
     if (Object.keys(next).length) {
       document.getElementById(`f-${Object.keys(next)[0]}`)?.focus();
@@ -61,7 +70,7 @@ export function ProgramForm() {
       level,
       ageGroup,
       venueId,
-      courtId: courtsOf(venueId)[0].id,
+      courtId: courtId!,
       coachIds: [coachId],
       schedule: [{ weekday, startHour, minutes }],
       termStart,
@@ -74,7 +83,7 @@ export function ProgramForm() {
       fee: feeNum,
     };
     addProgram(program);
-    router.push(`/${locale}/academy?created=${id}`);
+    router.push(fixedCoachId ? `/${locale}/coach/classes?created=${id}` : `/${locale}/academy?created=${id}`);
   };
 
   const err = (key: keyof Errors) =>
@@ -122,28 +131,30 @@ export function ProgramForm() {
               value={venueId}
               onChange={(e) => {
                 setVenueId(e.target.value);
-                setCoachId("");
+                if (!fixedCoachId) setCoachId("");
               }}
             >
-              {venues.map((v) => (
+              {venueChoices.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
                 </option>
               ))}
             </select>
           </div>
-          <div className="field">
-            <label htmlFor="f-coach">{t("newProgram.coach")}</label>
-            <select id="f-coach" className="select" value={coachId} onChange={(e) => setCoachId(e.target.value)} aria-invalid={Boolean(errors.coach) || undefined} aria-describedby={described("coach")}>
-              <option value="">{t("newProgram.pickCoach")}</option>
-              {venueCoaches.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            {err("coach")}
-          </div>
+          {fixedCoach ? null : (
+            <div className="field">
+              <label htmlFor="f-coach">{t("newProgram.coach")}</label>
+              <select id="f-coach" className="select" value={coachId} onChange={(e) => setCoachId(e.target.value)} aria-invalid={Boolean(errors.coach) || undefined} aria-describedby={described("coach")}>
+                <option value="">{t("newProgram.pickCoach")}</option>
+                {venueCoaches.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              {err("coach")}
+            </div>
+          )}
         </div>
       </section>
 
@@ -192,6 +203,7 @@ export function ProgramForm() {
           </div>
         </div>
         {err("term")}
+        {err("court")}
         {coach && !coachFree ? (
           <p className="notice notice-danger" role="status">
             {t("newProgram.coachNotFree", { coach: coach.name })}

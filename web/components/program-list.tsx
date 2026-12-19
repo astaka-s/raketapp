@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
 import {
@@ -14,7 +16,8 @@ import {
 } from "@/lib/data";
 import { formatDay, formatIdr } from "@/lib/format";
 import { proRataFee } from "@/lib/rules";
-import { addScheduleItem, bookingCode } from "@/lib/store";
+import { addScheduleItem, bookingCode, useAddedPrograms, useMyArea } from "@/lib/store";
+import { AreaNote } from "./area-note";
 import { Dialog } from "./dialog";
 import { EmptyState } from "./states";
 import { PAY_METHODS } from "./venue-booking";
@@ -34,8 +37,20 @@ export function ProgramList({ myLevel }: { myLevel: LevelId }) {
   const [enrolling, setEnrolling] = useState<Program | null>(null);
   const [enrolled, setEnrolled] = useState<Record<string, "enrolled" | "waitlist">>({});
   const [paying, setPaying] = useState(false);
+  const params = useSearchParams();
+  const coachId = params.get("coach");
+  const coachName = coachId ? coachById(coachId)?.name : undefined;
+  const added = useAddedPrograms();
+  const { venueIds: nearIds } = useMyArea();
 
-  const list = programs.filter((p) => (level === "all" || p.level === level) && (age === "all" || p.ageGroup === age));
+  // Sample classes plus ones coaches or the academy created in this browser.
+  const list = [...programs, ...added].filter(
+    (p) =>
+      nearIds.includes(p.venueId) &&
+      (level === "all" || p.level === level) &&
+      (age === "all" || p.ageGroup === age) &&
+      (!coachName || p.coachIds.includes(coachId!)),
+  );
 
   const enrol = (p: Program) => {
     const full = p.enrolled >= p.capacity;
@@ -70,6 +85,14 @@ export function ProgramList({ myLevel }: { myLevel: LevelId }) {
 
   return (
     <div className="stack-lg">
+      {coachName ? (
+        <p className="row">
+          <span className="tag tag-solid">{t("playerAcademy.coachFilter", { coach: coachName })}</span>
+          <Link href={`/${locale}/player/academy/classes`} className="small">
+            {t("playerAcademy.allCoaches")}
+          </Link>
+        </p>
+      ) : null}
       <div className="row" style={{ gap: "var(--s5)", alignItems: "flex-start" }}>
         <fieldset className="stack-sm">
           <legend>{t("programs.level")}</legend>
@@ -93,23 +116,36 @@ export function ProgramList({ myLevel }: { myLevel: LevelId }) {
         </fieldset>
       </div>
 
+      <AreaNote />
       {list.length === 0 ? (
-        <EmptyState
-          title={t("programs.emptyTitle")}
-          body={t("programs.emptyBody")}
-          action={
-            <button
-              type="button"
-              className="btn btn-ghost btn-small"
-              onClick={() => {
-                setLevel("all");
-                setAge("all");
-              }}
-            >
-              {t("programs.showAll")}
-            </button>
-          }
-        />
+        nearIds.length === 0 ? (
+          <EmptyState
+            title={t("account.noAreaTitle")}
+            body={t("account.noAreaBody")}
+            action={
+              <Link href={`/${locale}/player/account`} className="btn btn-ghost btn-small">
+                {t("account.changeLocation")}
+              </Link>
+            }
+          />
+        ) : (
+          <EmptyState
+            title={t("programs.emptyTitle")}
+            body={t("programs.emptyBody")}
+            action={
+              <button
+                type="button"
+                className="btn btn-ghost btn-small"
+                onClick={() => {
+                  setLevel("all");
+                  setAge("all");
+                }}
+              >
+                {t("programs.showAll")}
+              </button>
+            }
+          />
+        )
       ) : (
         <ul className="list">
           {list.map((p) => {

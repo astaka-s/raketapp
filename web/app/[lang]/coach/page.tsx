@@ -46,7 +46,7 @@ export default async function CoachToday({ params }: PageProps<"/[lang]/coach">)
         {next && nextVenue ? (
           <section className="court stack" aria-labelledby="next-heading">
             <p className="label on-court-2">{t("coachHome.next")}</p>
-            <h2 id="next-heading" className="display" style={{ fontSize: "clamp(2.4rem, 7vw, 4rem)" }}>
+            <h2 id="next-heading" className="display" style={{ fontSize: "clamp(2.1rem, 6vw, 3.2rem)" }}>
               {formatTime(next.start, nextVenue.timezone, locale)}
             </h2>
             <p className="h3">

@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { I18nProvider } from "@/i18n/client";
 import { isLocale, locales } from "@/i18n/config";
 import { makeT } from "@/i18n/translate";
-import { AppHeader, RoleNav, SampleNote } from "@/components/shell";
+import { AppHeader, RoleNav } from "@/components/shell";
 import "../globals.css";
 
-const barlow = Barlow({
-  variable: "--font-barlow",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export function generateStaticParams() {
@@ -41,7 +35,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const t = makeT(lang);
 
   return (
-    <html lang={lang} className={`${barlow.variable} ${barlowCondensed.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={jakarta.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -51,7 +45,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             {t("shell.skip")}
           </a>
           <AppHeader />
-          <SampleNote />
           <RoleNav />
           <main id="main">{children}</main>
         </I18nProvider>

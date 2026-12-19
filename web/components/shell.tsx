@@ -21,13 +21,16 @@ const NAV: Record<Role, NavItem[]> = {
     { key: "home", path: "", icon: "court" },
     { key: "book", path: "/book", icon: "racket" },
     { key: "match", path: "/match", icon: "players" },
+    { key: "academy", path: "/academy", icon: "class" },
     { key: "progress", path: "/progress", icon: "progress" },
     { key: "schedule", path: "/schedule", icon: "calendar" },
-    { key: "programs", path: "/programs", icon: "class" },
-    { key: "coaches", path: "/coaches", icon: "whistle" },
+    { key: "account", path: "/account", icon: "user" },
+
   ],
   coach: [
     { key: "today", path: "", icon: "calendar" },
+    { key: "clinics", path: "/clinics", icon: "players" },
+    { key: "classes", path: "/classes", icon: "class" },
     { key: "availability", path: "/availability", icon: "clock" },
   ],
   academy: [
@@ -191,14 +194,5 @@ export function RoleNav() {
         </ul>
       </Dialog>
     </>
-  );
-}
-
-export function SampleNote() {
-  const { t } = useI18n();
-  return (
-    <div className="sample-note">
-      <p>{t("shell.sampleNote")}</p>
-    </div>
   );
 }

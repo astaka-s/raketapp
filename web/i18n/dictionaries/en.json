@@ -7,7 +7,8 @@
     "court": "Court",
     "minutes": "{n} min",
     "rating": "Rating",
-    "vs": "vs"
+    "vs": "vs",
+    "cancel": "Cancel"
   },
   "roles": {
     "player": "Player",
@@ -22,22 +23,23 @@
     "switchLanguage": " (switch language to Bahasa Indonesia)",
     "darkMode": "Dark mode",
     "mainNav": "Main menu",
-    "more": "More",
-    "sampleNote": "Prototype. Every name, price, schedule and number on this screen is sample data, and no real payments are taken."
+    "more": "More"
   },
   "nav": {
     "player": {
       "home": "Home",
       "book": "Book",
-      "match": "Play",
+      "match": "Mabar",
       "progress": "Progress",
       "schedule": "Schedule",
-      "programs": "Classes",
-      "coaches": "Coaches"
+      "academy": "Academy",
+      "account": "Account"
     },
     "coach": {
       "today": "Today",
-      "availability": "Availability"
+      "availability": "Availability",
+      "clinics": "Clinics",
+      "classes": "Classes"
     },
     "academy": {
       "programs": "Programs",
@@ -116,7 +118,7 @@
   },
   "sample": {
     "assessmentNote1": "Serve is consistent now. Bandeja often lands short, so work on a longer swing.",
-    "assessmentNote2": "Bandeja is getting deeper and the serve moved up to 4. Next week we train side-wall rebounds, the last thing missing for the Gold test."
+    "assessmentNote2": "Daniel, your bandeja shots are landing deeper and your serve moved up to 4. Next week we train side-wall rebounds, the last thing missing for the Gold test."
   },
   "player": {
     "home": {
@@ -136,12 +138,13 @@
       "coachNote": "Coach's note",
       "seeProgress": "See all progress",
       "upcoming": "Coming up",
-      "allSchedule": "Full schedule"
+      "allSchedule": "Full schedule",
+      "joinAcademy": "Join the academy"
     }
   },
   "book": {
     "title": "Book a court",
-    "intro": "Pick a date and duration, then open a venue to see its free slots.",
+    "intro": "Pick a date and duration.",
     "filters": "Search filters",
     "date": "Date",
     "duration": "Duration",
@@ -161,14 +164,13 @@
     "backToVenues": "← Back to venues",
     "loadingSlots": "Loading court slots…",
     "timesIn": "All times in {tz}, the venue's local time.",
-    "gridLabel": "Slots by court and start time",
+    "gridLabel": "Available start times",
     "start": "Start",
     "peak": "Peak",
     "offPeak": "Off-peak",
-    "taken": "Booked",
     "past": "Past",
     "checkout": "Checkout",
-    "pickSlot": "Pick a free slot in the table to see the price and how to pay.",
+    "pickSlot": "Pick a start time to see the price and how to pay. We assign the court for you.",
     "when": "When",
     "price": "Price",
     "holdAndContinue": "Hold this slot for {m} minutes",
@@ -195,13 +197,18 @@
     "splitLinksPrototype": "In the real app the other {others} players get a payment link. This prototype sends no links.",
     "openTicket": "Open e-ticket",
     "bookAnother": "Book another slot",
-    "partPeak": "Part peak"
+    "partPeak": "Part peak",
+    "freeCourts": "{n} courts free",
+    "freeCourtsOne": "1 court free",
+    "full": "Full",
+    "courtAuto": "Assigned when you pay",
+    "assignedCourt": "You're on Court {court}. Players who join this game go to the same court."
   },
   "match": {
-    "title": "Play",
-    "intro": "Let the app find 3 players with a similar rating, or join an open match in your level range.",
+    "title": "Mabar (play together)",
+    "intro": "Find 3 players at your rating, or join an open match.",
     "autoTitle": "Auto-match",
-    "autoIntro": "Your rating is {rating}. We look for 3 players within 0.25. If there aren't enough, the range widens to 0.5.",
+    "autoIntro": "Your rating is {rating}. We look within 0.25.",
     "venues": "Venues",
     "pickVenue": "Pick at least one venue.",
     "window": "Time of day",
@@ -260,7 +267,7 @@
   },
   "score": {
     "title": "Enter score",
-    "back": "← Back to Play",
+    "back": "← Back to Mabar",
     "set": "Set {n}",
     "gamesFor": "{team} games in set {n}",
     "tiebreak": "Tiebreak",
@@ -285,7 +292,7 @@
   },
   "progress": {
     "title": "Progress",
-    "intro": "Your whole training record in one place: level, coach skill scores, rating, attendance and checklist.",
+    "intro": "Your level, skill scores, rating and attendance.",
     "pathway": "Level pathway",
     "state": {
       "done": "Passed",
@@ -312,8 +319,8 @@
     "promotionRule": "The promotion test to {level} opens once the whole checklist is done and your rating reaches {rating}."
   },
   "programs": {
-    "title": "Classes",
-    "intro": "Term programs from the academy. The filter is set to your level, {level}.",
+    "title": "Routine classes",
+    "intro": "Weekly classes for level {level}.",
     "level": "Level",
     "allLevels": "All levels",
     "age": "Age",
@@ -340,50 +347,33 @@
     "proRataHint": "The term has started, so the fee covers the remaining sessions only, rounded down."
   },
   "coach": {
-    "title": "Book a coach",
-    "intro": "Pick a coach, then one of the venues they teach at. The times shown are when the coach, a court and you are all free.",
-    "step1": "1. Pick a coach",
-    "step2": "2. Pick a venue and time",
     "employment": {
       "in_house": "In-house coach",
       "freelance": "Freelance coach"
     },
-    "rates": "Price per session: 1:1 {one}, 1:2 {two}, group of 4 {group}.",
     "venue": "Venue",
-    "bufferHint": "This coach teaches at several venues and needs {n} minutes to travel between them, so some times are hidden.",
-    "format": "Format",
     "formats": {
       "one": "1:1",
       "two": "1:2",
       "group": "Group of 4"
     },
-    "times": "Available times ({tz})",
-    "timesHint": "Times that clash with your own schedule are hidden too.",
-    "noTimesTitle": "No free times on this day",
-    "noTimesBody": "The coach doesn't teach at this venue on this day, or every hour is taken. Pick another date or venue.",
-    "summary": "Summary",
-    "pickTime": "Pick a time to see the price.",
-    "coachFee": "Coach fee",
-    "courtFee": "Court hire",
-    "youPay": "You pay",
-    "splitTitle": "Where the money goes",
     "rule": {
       "athlete_pays_both": "This venue's rule: the athlete pays the coach fee and the court hire.",
       "coach_pays_court": "This venue's rule: the athlete pays the coach fee and the coach covers the court hire.",
       "revenue_share": "This venue's rule: the athlete pays the coach fee and the venue takes a percentage of it."
-    },
-    "bookedBody": "The court was booked together with the session. The e-ticket is in your Schedule; check in with the QR code at the venue."
+    }
   },
   "schedule": {
     "title": "Schedule",
-    "intro": "Every upcoming court, coach session, class and match. Show the e-ticket when you check in.",
+    "intro": "Show the e-ticket at check-in.",
     "emptyTitle": "Nothing scheduled yet",
     "emptyBody": "Book a court, enrol in a class or find players. Everything shows up here with an e-ticket.",
     "kind": {
       "court": "Court",
       "lesson": "Coach session",
       "program": "Class",
-      "match": "Match"
+      "match": "Match",
+      "clinic": "Coaching clinic"
     },
     "showTicket": "E-ticket",
     "ticketTitle": "E-ticket",
@@ -425,7 +415,7 @@
   "attendance": {
     "title": "Attendance",
     "back": "← Back to Today",
-    "intro": "Athletes who checked in by QR are already ticked. Tap a name to mark them present.",
+    "intro": "Tap a name to mark present.",
     "viaQr": "QR check-in",
     "present": "Present",
     "notYet": "Not here yet",
@@ -464,9 +454,9 @@
   },
   "availability": {
     "title": "Availability",
-    "intro": "One calendar for every venue you teach at. Athletes can only book the hours you open here.",
+    "intro": "Athletes can only book the hours you open.",
     "buffer": "Travel time between venues",
-    "bufferHint": "Blocks at different venues on the same day must be at least this far apart.",
+    "bufferHint": "Minimum gap between venues on the same day.",
     "tableLabel": "Weekly availability blocks",
     "day": "Day",
     "from": "From",
@@ -485,7 +475,7 @@
   },
   "academy": {
     "title": "Academy programs",
-    "intro": "Every program this term. The ones that need your decision are at the top.",
+    "intro": "Items that need your decision are at the top.",
     "needsAction": "Needs a decision",
     "nothingNeeded": "No program is full or under-filled. Everything is on plan.",
     "waitlistReason": "Full ({cap} athletes) with {n} on the waitlist. Consider a second class.",
@@ -509,7 +499,7 @@
   },
   "scheduling": {
     "title": "Smart scheduling",
-    "intro": "Athletes who have been placed but have no class yet, grouped by level and age. Each proposal books the coach and the court together.",
+    "intro": "Athletes without a class, by level and age.",
     "waiting": "{n} athletes waiting for a class",
     "proposals": "Class proposals ({n})",
     "athletes": "{n} athletes",
@@ -531,7 +521,7 @@
   },
   "newProgram": {
     "title": "New program",
-    "intro": "A program is one weekly class for one term.",
+    "intro": "One weekly class for one term.",
     "basics": "Class",
     "name": "Program name",
     "namePlaceholder": "For example: Silver Wednesday Evening",
@@ -554,12 +544,13 @@
       "term": "The end date must be after the start date.",
       "sessions": "Sessions must be between 1 and 60.",
       "capacity": "Capacity must be between 2 and 16 athletes.",
-      "fee": "Enter the term fee."
+      "fee": "Enter the term fee.",
+      "court": "No court is free at this time every week. Pick another day or time."
     }
   },
   "calendar": {
     "pageTitle": "Court calendar",
-    "intro": "Every court in one view. Tap a free time to add a walk-in booking or block the court.",
+    "intro": "Tap a free hour for a walk-in or to block a court.",
     "venue": "Venue",
     "legend": "Colour key",
     "kind": {
@@ -590,7 +581,7 @@
   },
   "roster": {
     "pageTitle": "Coaches at this venue",
-    "intro": "Invite in-house coaches, approve freelancers, and set the courts and court-fee rule for each coach at Venue A.",
+    "intro": "Invite, approve and set up coaches at Venue A.",
     "requests": "Requests to join ({n})",
     "noRequests": "No freelance coach is waiting for approval.",
     "requestBody": "A freelance coach wants to teach at this venue.",
@@ -636,7 +627,7 @@
   },
   "payouts": {
     "pageTitle": "Payouts",
-    "intro": "Venue A's weekly court booking revenue, after the platform commission.",
+    "intro": "Weekly earnings after commission.",
     "next": "Next payout",
     "nextBody": "Week of {week}: gross {gross}, {pct} commission of {commission}.",
     "statement": "Weekly statement",
@@ -653,7 +644,7 @@
       "paid": "Paid",
       "scheduled": "Scheduled"
     },
-    "hint": "Commission is rounded down to the whole rupiah. The rounding remainder stays with the venue."
+    "hint": "Rounding leftovers stay with the venue."
   },
   "policy": {
     "hoursOne": "{n} hour",
@@ -672,7 +663,7 @@
   },
   "settings": {
     "pageTitle": "Payment rules",
-    "intro": "Set when players must pay their share and how much they get back if they cancel. Players see these rules before they pay.",
+    "intro": "Payment deadline and refunds on cancellation.",
     "splitTitle": "Split payments",
     "dueLabel": "Deadline for the other players",
     "unpaidLabel": "If a share is unpaid at the deadline",
@@ -682,7 +673,7 @@
     },
     "lateCancelWarning": "With the deadline at \"until play starts\", the booking is only cancelled at start time, so there is no time to sell the court again.",
     "cancelTitle": "Refunds for cancellations",
-    "cancelIntro": "Each row applies when a player cancels at least that many hours before play. The last row must be 0 hours.",
+    "cancelIntro": "The last row must be 0 hours.",
     "colHours": "Hours before play (at least)",
     "colRefund": "Refund (%)",
     "hoursAria": "Row {n}: hours before play",
@@ -703,7 +694,7 @@
     "reset": "Use the standard rules",
     "saved": "Saved. New bookings at {venue} use these rules. Bookings already paid keep the old ones.",
     "platformTitle": "Set by RaketAcademy",
-    "platformIntro": "These are the same for every venue. Contact the RaketAcademy team to change them.",
+    "platformIntro": "Applies to every venue.",
     "holdLabel": "Slot hold",
     "holdValue": "{m} minutes",
     "playersLabel": "Split payments are shared by",
@@ -719,5 +710,185 @@
       "organiser_pays": "The organiser covers any unpaid share.",
       "booking_cancelled": "The booking is cancelled and everyone who paid gets a full refund."
     }
+  },
+  "clinic": {
+    "title": "Coaching clinics",
+    "intro": "Small-group training with a coach. Join while seats are left.",
+    "filterVenue": "Venue",
+    "allVenues": "All venues",
+    "levelMine": "My level ({level})",
+    "openOnly": "Seats left",
+    "anyLevel": "Any level",
+    "forLevel": "For {level}",
+    "headline": "{skill} with {coach}",
+    "seats": "{joined} of {seats} seats taken",
+    "perPlayer": "per player",
+    "join": "Join",
+    "full": "Full",
+    "joined": "You're in",
+    "fromLink": "From the coach's link",
+    "emptyTitle": "No clinics match",
+    "emptyBody": "Try another venue, or show full clinics and other levels too.",
+    "clearFilters": "Clear filters",
+    "joinTitle": "Join a coaching clinic",
+    "coach": "Coach",
+    "courtSet": "{venue}, Court {court} (booked by the coach)",
+    "players": "Players",
+    "payJoin": "Pay {amount} and join",
+    "joinedNotice": "You're in {coach}'s clinic. The e-ticket is in your Schedule.",
+    "openSchedule": "Open Schedule",
+    "fullNow": "The last seat was just taken. Pick another clinic.",
+    "myTitle": "Your coaching clinics",
+    "myIntro": "Book the court, then invite players.",
+    "create": "Create a clinic",
+    "noneTitle": "No clinics yet",
+    "noneBody": "Create your first clinic: pick a venue, a time and the number of seats. The court is booked when you save.",
+    "invite": "Invite players",
+    "copyLink": "Copy link",
+    "copied": "Link copied. Share it with players in your chat.",
+    "copyFailed": "Couldn't copy automatically. Copy this link: {link}",
+    "inviteTitle": "Invite to the {time} clinic",
+    "inviteHint": "{left} seats left. Invited players still pay to take a seat. This prototype sends no notifications.",
+    "inviteSave": "Save invites",
+    "inviteSaved": "Invites recorded for {n} players.",
+    "invitedCount": "{n} invited",
+    "alreadyIn": "already in",
+    "nobodyYet": "Nobody has joined yet",
+    "created": "Clinic created. {venue}, Court {court} is booked for you. Now invite players.",
+    "newTitle": "Create a coaching clinic",
+    "newIntro": "The court is picked when you save.",
+    "fVenue": "Venue",
+    "fDate": "Date",
+    "fStart": "Start time",
+    "fDuration": "Length",
+    "fSeats": "Seats",
+    "fSeatsHint": "1 to {max} players on one court.",
+    "fFee": "Coach fee per player (Rp)",
+    "fLevel": "Level",
+    "fFocus": "Training focus",
+    "fSubmit": "Book the court and create",
+    "priceTitle": "Who pays what",
+    "pricePlayer": "Each player pays",
+    "priceCoach": "You pay for the court now",
+    "priceVenue": "Venue share per seat",
+    "priceFull": "You receive when full",
+    "priceWaiting": "Enter the seats and the fee per player to see the numbers.",
+    "rule": {
+      "athlete_pays_both": "The court fee is shared over {seats} seats. Any seat still empty when the clinic starts is charged to you.",
+      "coach_pays_court": "At this venue the coach pays for the court when booking. Players pay only the coach fee.",
+      "revenue_share": "This venue charges no court fee. It keeps {pct} of every seat."
+    },
+    "err": {
+      "seats": "Enter 1 to {max} seats.",
+      "fee": "Enter a fee per player of at least {min}.",
+      "past": "That time has passed. Pick another.",
+      "outside_hours": "The venue closes before the clinic would end. Pick an earlier start or a shorter length.",
+      "coach_busy": "You already have a session then (including travel time between venues). Pick another time.",
+      "no_court": "Every court at this venue is taken then. Pick another time."
+    }
+  },
+  "playerAcademy": {
+    "title": "Academy",
+    "intro": "Your level, target and classes.",
+    "tabsLabel": "Academy sections",
+    "tab": {
+      "overview": "Overview",
+      "classes": "Routine classes",
+      "clinics": "Coaching clinics"
+    },
+    "status": "Where you are now",
+    "checklist": "{level} checklist",
+    "attendance": "Class attendance",
+    "nextLevel": "Next level",
+    "lastAssessment": "Last assessed by {coach}, {date}.",
+    "seeProgress": "See progress",
+    "roadmapTitle": "Target and roadmap",
+    "targetIntro": "Pick a target level and when.",
+    "targetLevel": "Target level",
+    "within": "Within",
+    "months": "{n} months",
+    "saveTarget": "Set target",
+    "targetSummary": "Target: {level} by {date}",
+    "changeTarget": "Change target",
+    "clearTarget": "Remove target",
+    "pace": "Your rating needs to rise {gain} in {months} months, about {perMonth} a month. Over your last {n} matches it rose {recent}.",
+    "ratingReached": "Your rating is already high enough for this target. What is left is the checklist and the promotion test.",
+    "step": "Step {n}",
+    "checklistLeft": "Finish {n} checklist items: {items}.",
+    "checklistAll": "Finish the {n}-item {level} checklist.",
+    "checklistDone": "The {level} checklist is complete.",
+    "ratingNeededNow": "Reach a rating of {rating} (now {now}).",
+    "ratingNeeded": "Reach a rating of {rating}.",
+    "testWithCoach": "Pass the promotion test with a coach.",
+    "findClass": "Find a routine class",
+    "findClinic": "Find a coaching clinic",
+    "topLevel": "You're at the top level. Keep sharp with classes and clinics.",
+    "coachTitle": "Find a coach",
+    "coachIntro": "Find coaches by venue and speciality.",
+    "speciality": "Speciality",
+    "anySpeciality": "Any speciality",
+    "offers": "{classes} routine classes · {clinics} upcoming clinics",
+    "seeClasses": "See classes",
+    "seeClinics": "See clinics",
+    "noCoachTitle": "No coaches match",
+    "noCoachBody": "Try another venue or speciality.",
+    "coachFilter": "Coach: {coach}",
+    "allCoaches": "Show all coaches"
+  },
+  "coachClasses": {
+    "title": "Your routine classes",
+    "intro": "Classes on a fixed weekly schedule.",
+    "create": "Create a routine class",
+    "noneTitle": "No routine classes yet",
+    "noneBody": "Create your first class: pick a venue, day, time and term. The court is picked for every week.",
+    "created": "{name} created at {venue}, Court {court}. Players can now enrol from the Academy.",
+    "enrolled": "{n}/{cap} enrolled",
+    "newTitle": "Create a routine class",
+    "newIntro": "The court is picked for you, same every week."
+  },
+  "account": {
+    "title": "Account",
+    "intro": "Venues in every menu follow your location.",
+    "locationTitle": "Where you play",
+    "locationIntro": "The city you usually play in.",
+    "city": "City",
+    "radius": "Venue distance",
+    "cityOnly": "This city only",
+    "withinKm": "Up to {km} km",
+    "previewTitle": "{n} venues in this area",
+    "previewTitleOne": "1 venue in this area",
+    "previewNone": "No venues in this area yet. Try a longer distance.",
+    "kmAway": "{km} km away",
+    "saved": "Saved. Venue lists now follow this area.",
+    "save": "Save location",
+    "areaCityOnly": "Showing venues in {city}.",
+    "areaRadius": "Showing venues up to {km} km from {city}.",
+    "change": "Change",
+    "noAreaTitle": "No venues in your area yet",
+    "noAreaBody": "There are no venues in your selected area right now. Change your city or increase the distance in Account.",
+    "changeLocation": "Change location"
+  },
+  "profilePhoto": {
+    "sectionLabel": "Profile photo",
+    "alt": "Profile photo of {name}",
+    "emptyHint": "No profile photo yet. Pick one from your device or take a photo now.",
+    "choose": "Select photo",
+    "take": "Take photo",
+    "remove": "Remove photo",
+    "processing": "Preparing photo…",
+    "updated": "Profile photo saved.",
+    "removed": "Profile photo removed.",
+    "cameraTitle": "Take profile photo",
+    "cameraOpening": "Opening camera…",
+    "cameraFallback": "Camera is unavailable or permission was denied. You can open the device camera or pick a photo instead.",
+    "cameraCapture": "Capture",
+    "cameraRetake": "Retake",
+    "cameraUse": "Use this photo",
+    "cameraDevice": "Open device camera",
+    "cameraPreview": "Camera preview",
+    "capturedPreview": "Captured photo preview",
+    "errType": "Choose an image file (JPG, PNG, or WebP).",
+    "errRead": "Could not open that image. Try another file.",
+    "errStorage": "The photo is too large to save in this browser. Try another image."
   }
 }

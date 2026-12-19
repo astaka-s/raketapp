@@ -7,7 +7,8 @@
     "court": "Lapangan",
     "minutes": "{n} menit",
     "rating": "Rating",
-    "vs": "lawan"
+    "vs": "lawan",
+    "cancel": "Batal"
   },
   "roles": {
     "player": "Pemain",
@@ -22,22 +23,23 @@
     "switchLanguage": " (ganti bahasa ke English)",
     "darkMode": "Mode gelap",
     "mainNav": "Menu utama",
-    "more": "Lainnya",
-    "sampleNote": "Prototipe. Semua nama, harga, jadwal dan angka di layar ini adalah data contoh, dan tidak ada pembayaran sungguhan."
+    "more": "Lainnya"
   },
   "nav": {
     "player": {
       "home": "Beranda",
       "book": "Pesan",
-      "match": "Main bareng",
+      "match": "Mabar",
       "progress": "Progres",
       "schedule": "Jadwal",
-      "programs": "Kelas",
-      "coaches": "Coach"
+      "academy": "Akademi",
+      "account": "Akun"
     },
     "coach": {
       "today": "Hari ini",
-      "availability": "Ketersediaan"
+      "availability": "Ketersediaan",
+      "clinics": "Clinic",
+      "classes": "Kelas"
     },
     "academy": {
       "programs": "Program",
@@ -116,7 +118,7 @@
   },
   "sample": {
     "assessmentNote1": "Servis sudah konsisten. Bandeja masih sering pendek, fokus ke ayunan lebih panjang.",
-    "assessmentNote2": "Bandeja sudah mulai dalam dan servis naik ke 4. Minggu depan kita latih bola pantul dinding samping, itu yang masih kurang untuk ujian Gold."
+    "assessmentNote2": "Daniel, pukulan bandeja kamu sudah makin dalam dan servis naik ke 4. Minggu depan kita latih bola pantul dinding samping, itu yang masih kurang untuk ujian Gold."
   },
   "player": {
     "home": {
@@ -136,12 +138,13 @@
       "coachNote": "Catatan coach",
       "seeProgress": "Lihat semua progres",
       "upcoming": "Jadwal terdekat",
-      "allSchedule": "Semua jadwal"
+      "allSchedule": "Semua jadwal",
+      "joinAcademy": "Gabung akademi"
     }
   },
   "book": {
     "title": "Pesan lapangan",
-    "intro": "Pilih tanggal dan durasi, lalu buka venue untuk melihat slot yang kosong.",
+    "intro": "Pilih tanggal dan durasi.",
     "filters": "Filter pencarian",
     "date": "Tanggal",
     "duration": "Durasi",
@@ -161,14 +164,13 @@
     "backToVenues": "← Kembali ke daftar venue",
     "loadingSlots": "Memuat slot lapangan…",
     "timesIn": "Semua jam dalam {tz}, sesuai lokasi venue.",
-    "gridLabel": "Slot per lapangan dan jam mulai",
+    "gridLabel": "Jam mulai yang tersedia",
     "start": "Mulai",
     "peak": "Peak",
     "offPeak": "Off-peak",
-    "taken": "Terisi",
     "past": "Lewat",
     "checkout": "Pembayaran",
-    "pickSlot": "Pilih slot kosong di tabel untuk melihat harga dan cara bayar.",
+    "pickSlot": "Pilih jam mulai untuk melihat harga dan cara bayar. Lapangannya kami pilihkan.",
     "when": "Waktu",
     "price": "Harga",
     "holdAndContinue": "Tahan slot {m} menit",
@@ -195,13 +197,18 @@
     "splitLinksPrototype": "Di aplikasi asli, {others} pemain lain menerima link bayar. Prototipe ini tidak mengirim link.",
     "openTicket": "Buka e-tiket",
     "bookAnother": "Pesan slot lain",
-    "partPeak": "Sebagian peak"
+    "partPeak": "Sebagian peak",
+    "freeCourts": "{n} lapangan kosong",
+    "freeCourtsOne": "1 lapangan kosong",
+    "full": "Penuh",
+    "courtAuto": "Dipilih otomatis saat bayar",
+    "assignedCourt": "Kamu main di Lapangan {court}. Pemain yang ikut main nanti ke lapangan yang sama."
   },
   "match": {
-    "title": "Main bareng",
-    "intro": "Biarkan aplikasi mencarikan 3 pemain dengan rating mirip, atau gabung match terbuka di rentang level kamu.",
+    "title": "Mabar",
+    "intro": "Cari 3 pemain dengan rating mirip, atau gabung match terbuka.",
     "autoTitle": "Cari otomatis",
-    "autoIntro": "Rating kamu {rating}. Kami cari 3 pemain dalam selisih 0,25. Kalau tidak cukup, rentang dilebarkan ke 0,5.",
+    "autoIntro": "Rating kamu {rating}. Lawan dicari dalam selisih 0,25.",
     "venues": "Venue",
     "pickVenue": "Pilih minimal satu venue.",
     "window": "Waktu main",
@@ -260,7 +267,7 @@
   },
   "score": {
     "title": "Isi skor",
-    "back": "← Kembali ke Main bareng",
+    "back": "← Kembali ke Mabar",
     "set": "Set {n}",
     "gamesFor": "Game {team} di set {n}",
     "tiebreak": "Tiebreak",
@@ -285,7 +292,7 @@
   },
   "progress": {
     "title": "Progres",
-    "intro": "Semua catatan latihanmu di satu tempat: level, nilai skill dari coach, rating, kehadiran dan checklist.",
+    "intro": "Level, nilai skill, rating dan kehadiran kamu.",
     "pathway": "Jalur level",
     "state": {
       "done": "Lulus",
@@ -312,8 +319,8 @@
     "promotionRule": "Ujian promosi ke {level} terbuka setelah semua checklist selesai dan rating mencapai {rating}."
   },
   "programs": {
-    "title": "Kelas",
-    "intro": "Program per term dari akademi. Filter sudah diatur ke level kamu, {level}.",
+    "title": "Kelas rutin",
+    "intro": "Kelas mingguan untuk level {level}.",
     "level": "Level",
     "allLevels": "Semua level",
     "age": "Usia",
@@ -340,50 +347,33 @@
     "proRataHint": "Term sudah berjalan, jadi biaya dihitung dari sesi yang tersisa dan dibulatkan ke bawah."
   },
   "coach": {
-    "title": "Booking coach",
-    "intro": "Pilih coach, lalu salah satu venue tempat dia mengajar. Jam yang muncul adalah jam saat coach, lapangan dan kamu sama-sama kosong.",
-    "step1": "1. Pilih coach",
-    "step2": "2. Pilih venue dan jam",
     "employment": {
       "in_house": "Coach tetap",
       "freelance": "Coach freelance"
     },
-    "rates": "Tarif per sesi: 1:1 {one}, 1:2 {two}, grup 4 orang {group}.",
     "venue": "Venue",
-    "bufferHint": "Coach ini mengajar di beberapa venue. Ada jeda perjalanan {n} menit di antara venue, jadi beberapa jam tidak muncul.",
-    "format": "Format",
     "formats": {
       "one": "1:1",
       "two": "1:2",
       "group": "Grup 4 orang"
     },
-    "times": "Jam tersedia ({tz})",
-    "timesHint": "Jam yang bentrok dengan jadwalmu sendiri juga disembunyikan.",
-    "noTimesTitle": "Tidak ada jam kosong di hari ini",
-    "noTimesBody": "Coach tidak mengajar di venue ini pada hari ini, atau semua jamnya sudah terisi. Pilih tanggal atau venue lain.",
-    "summary": "Ringkasan",
-    "pickTime": "Pilih jam untuk melihat harga.",
-    "coachFee": "Tarif coach",
-    "courtFee": "Sewa lapangan",
-    "youPay": "Kamu bayar",
-    "splitTitle": "Pembagian uang",
     "rule": {
       "athlete_pays_both": "Aturan venue ini: atlet bayar tarif coach dan sewa lapangan.",
       "coach_pays_court": "Aturan venue ini: atlet bayar tarif coach, coach yang menanggung sewa lapangan.",
       "revenue_share": "Aturan venue ini: atlet bayar tarif coach, venue mendapat bagian persentase dari tarif itu."
-    },
-    "bookedBody": "Lapangan sudah dipesan bersama sesinya. E-tiket ada di Jadwal, dan check-in pakai QR di venue."
+    }
   },
   "schedule": {
     "title": "Jadwal",
-    "intro": "Semua lapangan, sesi coach, kelas dan match yang akan datang. Tunjukkan e-tiket saat check-in.",
+    "intro": "Tunjukkan e-tiket saat check-in.",
     "emptyTitle": "Belum ada jadwal",
     "emptyBody": "Pesan lapangan, daftar kelas, atau cari lawan main. Semuanya muncul di sini dengan e-tiket.",
     "kind": {
       "court": "Lapangan",
       "lesson": "Sesi coach",
       "program": "Kelas",
-      "match": "Match"
+      "match": "Match",
+      "clinic": "Coaching clinic"
     },
     "showTicket": "E-tiket",
     "ticketTitle": "E-tiket",
@@ -425,7 +415,7 @@
   "attendance": {
     "title": "Absensi",
     "back": "← Kembali ke Hari ini",
-    "intro": "Atlet yang check-in pakai QR sudah tercentang. Ketuk nama untuk menandai hadir.",
+    "intro": "Ketuk nama untuk menandai hadir.",
     "viaQr": "check-in QR",
     "present": "Hadir",
     "notYet": "Belum hadir",
@@ -464,9 +454,9 @@
   },
   "availability": {
     "title": "Ketersediaan",
-    "intro": "Satu kalender untuk semua venue tempat kamu mengajar. Atlet hanya bisa booking di jam yang kamu buka di sini.",
+    "intro": "Atlet hanya bisa booking di jam yang kamu buka.",
     "buffer": "Jeda perjalanan antar venue",
-    "bufferHint": "Blok di venue berbeda pada hari yang sama harus berjarak minimal sebanyak ini.",
+    "bufferHint": "Jeda minimal antar venue di hari yang sama.",
     "tableLabel": "Blok ketersediaan mingguan",
     "day": "Hari",
     "from": "Dari",
@@ -485,7 +475,7 @@
   },
   "academy": {
     "title": "Program akademi",
-    "intro": "Semua program term ini. Yang perlu keputusan kamu ada di atas.",
+    "intro": "Yang perlu keputusan kamu ada di atas.",
     "needsAction": "Perlu keputusan",
     "nothingNeeded": "Tidak ada program yang penuh atau sepi. Semua berjalan sesuai rencana.",
     "waitlistReason": "Penuh ({cap} atlet) dengan {n} orang di daftar tunggu. Pertimbangkan kelas kedua.",
@@ -509,7 +499,7 @@
   },
   "scheduling": {
     "title": "Penjadwalan pintar",
-    "intro": "Atlet yang sudah ditempatkan tapi belum punya kelas, dikelompokkan per level dan usia. Setiap usulan sudah memesan coach dan lapangan bersamaan.",
+    "intro": "Atlet yang belum punya kelas, per level dan usia.",
     "waiting": "{n} atlet menunggu kelas",
     "proposals": "Usulan kelas ({n})",
     "athletes": "{n} atlet",
@@ -531,7 +521,7 @@
   },
   "newProgram": {
     "title": "Program baru",
-    "intro": "Satu program adalah satu kelas mingguan selama satu term.",
+    "intro": "Satu kelas mingguan selama satu term.",
     "basics": "Kelas",
     "name": "Nama program",
     "namePlaceholder": "Contoh: Silver Rabu Malam",
@@ -554,12 +544,13 @@
       "term": "Tanggal selesai harus setelah tanggal mulai.",
       "sessions": "Jumlah sesi antara 1 sampai 60.",
       "capacity": "Kapasitas antara 2 sampai 16 atlet.",
-      "fee": "Isi biaya term."
+      "fee": "Isi biaya term.",
+      "court": "Tidak ada lapangan yang kosong di jam ini setiap minggu. Pilih hari atau jam lain."
     }
   },
   "calendar": {
     "pageTitle": "Kalender lapangan",
-    "intro": "Semua lapangan dalam satu tampilan. Ketuk jam kosong untuk booking walk-in atau blokir lapangan.",
+    "intro": "Ketuk jam kosong untuk walk-in atau blokir lapangan.",
     "venue": "Venue",
     "legend": "Keterangan warna",
     "kind": {
@@ -590,7 +581,7 @@
   },
   "roster": {
     "pageTitle": "Coach di venue",
-    "intro": "Undang coach tetap, setujui coach freelance, dan atur lapangan serta aturan sewa lapangan untuk tiap coach di Venue A.",
+    "intro": "Undang, setujui dan atur coach di Venue A.",
     "requests": "Permintaan bergabung ({n})",
     "noRequests": "Tidak ada coach freelance yang menunggu persetujuan.",
     "requestBody": "Coach freelance ingin mengajar di venue ini.",
@@ -636,7 +627,7 @@
   },
   "payouts": {
     "pageTitle": "Pencairan",
-    "intro": "Pendapatan booking lapangan Venue A per minggu, dipotong komisi platform.",
+    "intro": "Pendapatan per minggu setelah komisi.",
     "next": "Pencairan berikutnya",
     "nextBody": "Minggu {week}: kotor {gross}, komisi {pct} sebesar {commission}.",
     "statement": "Laporan per minggu",
@@ -653,7 +644,7 @@
       "paid": "Dibayar",
       "scheduled": "Dijadwalkan"
     },
-    "hint": "Komisi dibulatkan ke bawah ke rupiah penuh. Sisa pembulatan tetap milik venue."
+    "hint": "Sisa pembulatan milik venue."
   },
   "policy": {
     "hoursOne": "{n} jam",
@@ -672,7 +663,7 @@
   },
   "settings": {
     "pageTitle": "Aturan bayar",
-    "intro": "Atur kapan pemain harus melunasi bagiannya dan berapa uang kembali kalau batal. Pemain melihat aturan ini sebelum bayar.",
+    "intro": "Batas pelunasan dan uang kembali saat batal.",
     "splitTitle": "Bayar patungan",
     "dueLabel": "Batas bayar untuk pemain lain",
     "unpaidLabel": "Kalau ada yang belum bayar saat batas lewat",
@@ -682,7 +673,7 @@
     },
     "lateCancelWarning": "Dengan batas \"sampai main mulai\", booking baru batal di jam main, jadi lapangannya tidak sempat dijual lagi.",
     "cancelTitle": "Uang kembali kalau batal",
-    "cancelIntro": "Setiap baris berlaku kalau pemain batal minimal sekian jam sebelum main. Baris terakhir harus 0 jam.",
+    "cancelIntro": "Baris terakhir harus 0 jam.",
     "colHours": "Jam sebelum main (minimal)",
     "colRefund": "Uang kembali (%)",
     "hoursAria": "Baris {n}: jam sebelum main",
@@ -703,7 +694,7 @@
     "reset": "Pakai aturan standar",
     "saved": "Tersimpan. Booking baru di {venue} memakai aturan ini. Booking yang sudah dibayar tetap pakai aturan lama.",
     "platformTitle": "Diatur RaketAcademy",
-    "platformIntro": "Aturan ini sama untuk semua venue. Hubungi tim RaketAcademy kalau perlu diubah.",
+    "platformIntro": "Berlaku untuk semua venue.",
     "holdLabel": "Waktu tahan slot",
     "holdValue": "{m} menit",
     "playersLabel": "Patungan dibagi ke",
@@ -719,5 +710,185 @@
       "organiser_pays": "Pemesan menanggung bagian yang belum dibayar.",
       "booking_cancelled": "Booking batal dan semua yang sudah bayar dapat uang kembali penuh."
     }
+  },
+  "clinic": {
+    "title": "Coaching clinic",
+    "intro": "Latihan grup kecil bareng coach. Gabung selama kursi masih ada.",
+    "filterVenue": "Venue",
+    "allVenues": "Semua venue",
+    "levelMine": "Sesuai level saya ({level})",
+    "openOnly": "Masih ada kursi",
+    "anyLevel": "Semua level",
+    "forLevel": "Untuk {level}",
+    "headline": "{skill} bersama {coach}",
+    "seats": "{joined} dari {seats} kursi terisi",
+    "perPlayer": "per pemain",
+    "join": "Gabung",
+    "full": "Penuh",
+    "joined": "Kamu ikut",
+    "fromLink": "Dari link coach",
+    "emptyTitle": "Tidak ada clinic yang cocok",
+    "emptyBody": "Coba venue lain, atau tampilkan juga clinic yang penuh dan level lain.",
+    "clearFilters": "Hapus filter",
+    "joinTitle": "Gabung coaching clinic",
+    "coach": "Coach",
+    "courtSet": "{venue}, Lapangan {court} (sudah dipesan coach)",
+    "players": "Peserta",
+    "payJoin": "Bayar {amount} dan gabung",
+    "joinedNotice": "Kamu masuk clinic {coach}. E-tiket ada di Jadwal.",
+    "openSchedule": "Buka Jadwal",
+    "fullNow": "Kursinya baru saja penuh. Pilih clinic lain.",
+    "myTitle": "Coaching clinic kamu",
+    "myIntro": "Pesan lapangan, lalu undang pemain.",
+    "create": "Buat clinic",
+    "noneTitle": "Belum ada clinic",
+    "noneBody": "Buat clinic pertama: pilih venue, jam dan jumlah kursi. Lapangannya dipesan saat kamu simpan.",
+    "invite": "Undang pemain",
+    "copyLink": "Salin link",
+    "copied": "Link disalin. Bagikan ke pemain lewat chat.",
+    "copyFailed": "Tidak bisa menyalin otomatis. Salin link ini: {link}",
+    "inviteTitle": "Undang ke clinic jam {time}",
+    "inviteHint": "Masih ada {left} kursi. Pemain yang diundang tetap harus bayar untuk mengambil kursi. Prototipe ini tidak mengirim notifikasi.",
+    "inviteSave": "Simpan undangan",
+    "inviteSaved": "Undangan tercatat untuk {n} pemain.",
+    "invitedCount": "{n} diundang",
+    "alreadyIn": "sudah ikut",
+    "nobodyYet": "Belum ada peserta",
+    "created": "Clinic dibuat. {venue}, Lapangan {court} sudah dipesan untuk kamu. Sekarang undang pemain.",
+    "newTitle": "Buat coaching clinic",
+    "newIntro": "Lapangan dipilih otomatis saat disimpan.",
+    "fVenue": "Venue",
+    "fDate": "Tanggal",
+    "fStart": "Jam mulai",
+    "fDuration": "Durasi",
+    "fSeats": "Jumlah kursi",
+    "fSeatsHint": "1 sampai {max} pemain dalam satu lapangan.",
+    "fFee": "Biaya coach per pemain (Rp)",
+    "fLevel": "Level",
+    "fFocus": "Fokus latihan",
+    "fSubmit": "Pesan lapangan dan buat clinic",
+    "priceTitle": "Hitungan bayar",
+    "pricePlayer": "Tiap pemain bayar",
+    "priceCoach": "Kamu bayar lapangan sekarang",
+    "priceVenue": "Untuk venue per kursi",
+    "priceFull": "Kamu terima kalau penuh",
+    "priceWaiting": "Isi jumlah kursi dan biaya per pemain untuk melihat hitungannya.",
+    "rule": {
+      "athlete_pays_both": "Biaya lapangan dibagi ke {seats} kursi. Kalau ada kursi kosong saat clinic mulai, bagiannya ditagih ke kamu.",
+      "coach_pays_court": "Di venue ini coach membayar lapangan saat memesan. Pemain hanya membayar biaya coach.",
+      "revenue_share": "Di venue ini tidak ada biaya lapangan. Venue mengambil {pct} dari setiap kursi."
+    },
+    "err": {
+      "seats": "Isi jumlah kursi 1 sampai {max}.",
+      "fee": "Isi biaya per pemain, minimal {min}.",
+      "past": "Jam ini sudah lewat. Pilih jam lain.",
+      "outside_hours": "Venue sudah tutup sebelum clinic selesai. Pilih jam lebih awal atau durasi lebih pendek.",
+      "coach_busy": "Kamu sudah ada sesi di jam itu (termasuk waktu perjalanan antar venue). Pilih jam lain.",
+      "no_court": "Semua lapangan di venue ini terisi di jam itu. Pilih jam lain."
+    }
+  },
+  "playerAcademy": {
+    "title": "Akademi",
+    "intro": "Level, target dan kelas kamu.",
+    "tabsLabel": "Bagian akademi",
+    "tab": {
+      "overview": "Ringkasan",
+      "classes": "Kelas rutin",
+      "clinics": "Coaching clinic"
+    },
+    "status": "Status kamu sekarang",
+    "checklist": "Checklist {level}",
+    "attendance": "Kehadiran kelas",
+    "nextLevel": "Level berikutnya",
+    "lastAssessment": "Penilaian terakhir oleh {coach}, {date}.",
+    "seeProgress": "Lihat progres",
+    "roadmapTitle": "Target dan roadmap",
+    "targetIntro": "Pilih level tujuan dan kapan.",
+    "targetLevel": "Target level",
+    "within": "Dalam waktu",
+    "months": "{n} bulan",
+    "saveTarget": "Pasang target",
+    "targetSummary": "Target: {level} sebelum {date}",
+    "changeTarget": "Ubah target",
+    "clearTarget": "Hapus target",
+    "pace": "Rating perlu naik {gain} dalam {months} bulan, sekitar {perMonth} per bulan. Dalam {n} match terakhir rating kamu naik {recent}.",
+    "ratingReached": "Rating kamu sudah cukup untuk target ini. Tinggal checklist dan ujian promosi.",
+    "step": "Langkah {n}",
+    "checklistLeft": "Selesaikan {n} item checklist: {items}.",
+    "checklistAll": "Selesaikan {n} item checklist {level}.",
+    "checklistDone": "Checklist {level} sudah lengkap.",
+    "ratingNeededNow": "Capai rating {rating} (sekarang {now}).",
+    "ratingNeeded": "Capai rating {rating}.",
+    "testWithCoach": "Lulus ujian promosi bersama coach.",
+    "findClass": "Cari kelas rutin",
+    "findClinic": "Cari coaching clinic",
+    "topLevel": "Kamu sudah di level tertinggi. Pertahankan dengan kelas dan clinic.",
+    "coachTitle": "Cari coach",
+    "coachIntro": "Cari coach per venue dan spesialisasi.",
+    "speciality": "Spesialisasi",
+    "anySpeciality": "Semua spesialisasi",
+    "offers": "{classes} kelas rutin · {clinics} clinic mendatang",
+    "seeClasses": "Lihat kelas",
+    "seeClinics": "Lihat clinic",
+    "noCoachTitle": "Tidak ada coach yang cocok",
+    "noCoachBody": "Coba venue lain atau spesialisasi lain.",
+    "coachFilter": "Coach: {coach}",
+    "allCoaches": "Tampilkan semua coach"
+  },
+  "coachClasses": {
+    "title": "Kelas rutin kamu",
+    "intro": "Kelas dengan jadwal tetap tiap minggu.",
+    "create": "Buat kelas rutin",
+    "noneTitle": "Belum ada kelas rutin",
+    "noneBody": "Buat kelas pertama: pilih venue, hari, jam dan term. Lapangan dipilih otomatis untuk setiap minggunya.",
+    "created": "Kelas {name} dibuat di {venue}, Lapangan {court}. Pemain sekarang bisa mendaftar dari Akademi.",
+    "enrolled": "{n}/{cap} terdaftar",
+    "newTitle": "Buat kelas rutin",
+    "newIntro": "Lapangan dipilih otomatis, sama tiap minggu."
+  },
+  "account": {
+    "title": "Akun",
+    "intro": "Venue di semua menu mengikuti lokasi kamu.",
+    "locationTitle": "Lokasi main",
+    "locationIntro": "Kota tempat kamu biasa main.",
+    "city": "Kota",
+    "radius": "Jarak venue",
+    "cityOnly": "Kota ini saja",
+    "withinKm": "Sampai {km} km",
+    "previewTitle": "{n} venue di area ini",
+    "previewTitleOne": "1 venue di area ini",
+    "previewNone": "Belum ada venue di area ini. Coba jarak yang lebih jauh.",
+    "kmAway": "{km} km",
+    "saved": "Tersimpan. Daftar venue sekarang mengikuti area ini.",
+    "save": "Simpan lokasi",
+    "areaCityOnly": "Menampilkan venue di {city}.",
+    "areaRadius": "Menampilkan venue sampai {km} km dari {city}.",
+    "change": "Ubah",
+    "noAreaTitle": "Belum ada venue di area kamu",
+    "noAreaBody": "Tidak ada venue di area yang dipilih saat ini. Ubah kota atau perlebar jarak di Akun.",
+    "changeLocation": "Ubah lokasi"
+  },
+  "profilePhoto": {
+    "sectionLabel": "Foto profil",
+    "alt": "Foto profil {name}",
+    "emptyHint": "Belum ada foto profil. Pilih dari perangkat atau ambil foto sekarang.",
+    "choose": "Pilih foto",
+    "take": "Ambil foto",
+    "remove": "Hapus foto",
+    "processing": "Menyiapkan foto…",
+    "updated": "Foto profil tersimpan.",
+    "removed": "Foto profil dihapus.",
+    "cameraTitle": "Ambil foto profil",
+    "cameraOpening": "Membuka kamera…",
+    "cameraFallback": "Kamera tidak tersedia atau izin ditolak. Kamu bisa pakai kamera perangkat atau pilih foto dari galeri.",
+    "cameraCapture": "Jepret",
+    "cameraRetake": "Ulangi",
+    "cameraUse": "Pakai foto ini",
+    "cameraDevice": "Buka kamera perangkat",
+    "cameraPreview": "Pratinjau kamera",
+    "capturedPreview": "Hasil jepretan kamera",
+    "errType": "Pilih file gambar (JPG, PNG, atau WebP).",
+    "errRead": "Gambar tidak bisa dibuka. Coba file lain.",
+    "errStorage": "Foto terlalu besar untuk disimpan di browser. Coba foto lain."
   }
 }

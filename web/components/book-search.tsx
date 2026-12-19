@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useMyArea } from "@/lib/store";
+import { AreaNote } from "./area-note";
 import { useI18n } from "@/i18n/client";
 import {
   PROTOTYPE_NOW,
@@ -43,14 +45,17 @@ export function BookSearch() {
   const [minutes, setMinutes] = useState<number>(90);
   const [types, setTypes] = useState<CourtType[]>([]);
   const [cap, setCap] = useState<number>(0);
+  const { venueIds: nearIds, distance } = useMyArea();
 
   const results = useMemo(
     () =>
-      venues
+      // Only venues in the player's area (account setting), nearest first.
+      nearIds
+        .map((id) => venues.find((v) => v.id === id)!)
         .filter((v) => cap === 0 || v.offPeakPerHour <= cap)
         .filter((v) => types.length === 0 || courtsOf(v.id).some((c) => types.includes(c.type)))
         .map((v) => ({ venue: v, starts: freeStarts(v.id, date, minutes, types) })),
-    [date, minutes, types, cap],
+    [date, minutes, types, cap, nearIds],
   );
 
   const toggleType = (type: CourtType) =>
@@ -123,7 +128,18 @@ export function BookSearch() {
         <h2 id="results-heading" className="h2">
           {t("book.results", { count: results.filter((r) => r.starts.length).length })}
         </h2>
-        {results.length === 0 ? (
+        <AreaNote />
+        {nearIds.length === 0 ? (
+          <EmptyState
+            title={t("account.noAreaTitle")}
+            body={t("account.noAreaBody")}
+            action={
+              <Link href={`/${locale}/player/account`} className="btn btn-ghost btn-small">
+                {t("account.changeLocation")}
+              </Link>
+            }
+          />
+        ) : results.length === 0 ? (
           <EmptyState
             title={t("book.noVenuesTitle")}
             body={t("book.noVenuesBody")}
@@ -141,7 +157,8 @@ export function BookSearch() {
                   <div>
                     <h3 className="h2">{venue.name}</h3>
                     <p className="muted">
-                      {venue.area} · {formatTzName(venue.timezone, locale)}
+                      {venue.area} · {formatTzName(venue.timezone, locale)} ·{" "}
+                      {t("account.kmAway", { km: Math.max(1, Math.round(distance[venue.id])) })}
                     </p>
                   </div>
                   <p className="num" style={{ fontSize: "1.2rem" }}>

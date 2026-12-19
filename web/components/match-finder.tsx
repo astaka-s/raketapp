@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { useMyArea } from "@/lib/store";
+import { AreaNote } from "./area-note";
 import { useI18n } from "@/i18n/client";
 import {
   ME,
@@ -16,6 +19,7 @@ import { formatDay, formatIdr, formatRating, formatTime, formatTzName, initials 
 import { findAutoMatch, type AutoMatchResult, type TimeWindow } from "@/lib/rules";
 import { addScheduleItem, bookingCode } from "@/lib/store";
 import { EmptyState, LoadingLine } from "./states";
+import { PlayerAvatar } from "./profile-photo";
 
 const WINDOWS: TimeWindow[] = ["morning", "afternoon", "evening"];
 
@@ -23,7 +27,10 @@ export function AutoMatch() {
   const { t, locale } = useI18n();
   const me = playerById(ME)!;
   const days = nextDays(7).slice(1);
-  const [venueIds, setVenueIds] = useState<string[]>(me.homeVenueIds);
+  const { venueIds: nearIds } = useMyArea();
+  const [picked, setVenueIds] = useState<string[]>(me.homeVenueIds);
+  // Only venues inside the player's area count, even if picked before the area changed.
+  const venueIds = picked.filter((id) => nearIds.includes(id));
   const [date, setDate] = useState(days[0]);
   const [timeWindow, setTimeWindow] = useState<TimeWindow>("evening");
   const [state, setState] = useState<
@@ -80,13 +87,23 @@ export function AutoMatch() {
       <form className="stack" onSubmit={search} noValidate>
         <fieldset className="stack-sm">
           <legend>{t("match.venues")}</legend>
-          <div className="chips">
-            {venues.map((v) => (
-              <button key={v.id} type="button" className="chip" aria-pressed={venueIds.includes(v.id)} onClick={() => toggleVenue(v.id)}>
-                {v.name}
-              </button>
-            ))}
-          </div>
+          {nearIds.length === 0 ? (
+            <p className="muted">
+              {t("account.noAreaBody")}{" "}
+              <Link href={`/${locale}/player/account`}>{t("account.changeLocation")}</Link>
+            </p>
+          ) : (
+            <>
+              <div className="chips">
+                {nearIds.map((id) => venues.find((v) => v.id === id)!).map((v) => (
+                  <button key={v.id} type="button" className="chip" aria-pressed={venueIds.includes(v.id)} onClick={() => toggleVenue(v.id)}>
+                    {v.name}
+                  </button>
+                ))}
+              </div>
+              <AreaNote />
+            </>
+          )}
           {formError ? (
             <p className="error-text" role="alert">
               {formError}
@@ -114,7 +131,7 @@ export function AutoMatch() {
           </div>
         </fieldset>
         <div>
-          <button type="submit" className="btn btn-primary" disabled={state.kind === "searching"}>
+          <button type="submit" className="btn btn-primary" disabled={state.kind === "searching" || nearIds.length === 0}>
             {t("match.findPlayers")}
           </button>
         </div>
@@ -155,9 +172,13 @@ function FoundMatch({ result, onConfirm }: { result: AutoMatchResult; onConfirm:
       <ul className="stack-sm">
         {members.map((p) => (
           <li key={p.id} className="row">
-            <span className="avatar" aria-hidden="true" style={{ background: "transparent", color: "inherit", borderColor: "currentColor" }}>
-              {initials(p.name)}
-            </span>
+            {p.id === ME ? (
+              <PlayerAvatar name={p.name} size="sm" onCourt />
+            ) : (
+              <span className="avatar" data-on-court="true" aria-hidden="true">
+                {initials(p.name)}
+              </span>
+            )}
             <span>
               {p.id === ME ? t("book.you") : p.name} · {formatRating(p.rating, locale)} · {t(`sides.${p.side}`)}
             </span>
@@ -209,11 +230,12 @@ function FoundMatch({ result, onConfirm }: { result: AutoMatchResult; onConfirm:
 export function OpenMatchList() {
   const { t, locale } = useI18n();
   const me = playerById(ME)!;
+  const { venueIds: nearIds } = useMyArea();
   const [showAll, setShowAll] = useState(false);
   const [requested, setRequested] = useState<string[]>([]);
   const [joined, setJoined] = useState<string[]>([]);
   const inRange = (m: OpenMatch) => me.rating >= m.ratingMin && me.rating <= m.ratingMax;
-  const list = openMatches.filter((m) => showAll || inRange(m));
+  const list = openMatches.filter((m) => nearIds.includes(m.venueId) && (showAll || inRange(m)));
 
   return (
     <section className="stack" aria-labelledby="open-heading">
@@ -226,7 +248,18 @@ export function OpenMatchList() {
           {t("match.showOutside")}
         </label>
       </div>
-      {list.length === 0 ? (
+      <AreaNote />
+      {nearIds.length === 0 ? (
+        <EmptyState
+          title={t("account.noAreaTitle")}
+          body={t("account.noAreaBody")}
+          action={
+            <Link href={`/${locale}/player/account`} className="btn btn-ghost btn-small">
+              {t("account.changeLocation")}
+            </Link>
+          }
+        />
+      ) : list.length === 0 ? (
         <EmptyState
           title={t("match.noOpenTitle")}
           body={t("match.noOpenBody")}

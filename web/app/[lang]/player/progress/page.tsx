@@ -2,6 +2,7 @@ import { getI18n } from "@/i18n/server";
 import { LEVELS, ME, SKILLS, coachById, myRecord, playerById } from "@/lib/data";
 import { formatDay, formatPercent, formatRating } from "@/lib/format";
 import { nextLevel } from "@/lib/rules";
+import { PlayerAvatar } from "@/components/profile-photo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/player/progress">) {
   const { t } = await getI18n(params);
@@ -40,9 +41,12 @@ export default async function ProgressPage({ params }: PageProps<"/[lang]/player
   return (
     <div className="page stack-xl">
       <div className="page-head" style={{ marginBottom: 0 }}>
-        <div>
-          <h1 className="display">{t("progress.title")}</h1>
-          <p className="muted">{t("progress.intro")}</p>
+        <div className="row" style={{ gap: "var(--s4)" }}>
+          <PlayerAvatar name={me.name} size="md" />
+          <div>
+            <h1 className="display">{t("progress.title")}</h1>
+            <p className="muted">{t("progress.intro")}</p>
+          </div>
         </div>
       </div>
 

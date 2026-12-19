@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/client";
 import {
   addMinutes,
   atLocal,
+  clinicReservation,
   courtsOf,
   localParts,
   nextDays,
@@ -16,6 +17,7 @@ import {
   type ReservationKind,
 } from "@/lib/data";
 import { formatDay, formatTime, formatTzName } from "@/lib/format";
+import { useCreatedClinics } from "@/lib/store";
 import { Dialog } from "./dialog";
 
 const KINDS: ReservationKind[] = ["booking", "lesson", "program", "competition", "block"];
@@ -32,10 +34,15 @@ export function VenueCalendar() {
 
   const venue = venueById(venueId)!;
   const courts = courtsOf(venueId);
+  const createdClinics = useCreatedClinics();
   const dayStart = atLocal(date, 0, venue.utcOffsetHours);
   const dayEnd = atLocal(date, 24, venue.utcOffsetHours);
   const all = [
     ...reservationsFor(venueId, date),
+    ...createdClinics
+      .filter((c) => c.venueId === venueId)
+      .map(clinicReservation)
+      .filter((r) => overlaps(r.start, r.end, dayStart, dayEnd)),
     ...added.filter((r) => courts.some((c) => c.id === r.courtId) && overlaps(r.start, r.end, dayStart, dayEnd)),
   ];
   const rows = (venue.closeHour - venue.openHour) * 2;

@@ -4,6 +4,7 @@ import { ME, coachById, myMatches, myRecord, playerById, venueById } from "@/lib
 import { formatDay, formatPercent, formatRating } from "@/lib/format";
 import { nextLevel } from "@/lib/rules";
 import { UpcomingList } from "@/components/upcoming";
+import { ProfileBanner } from "@/components/profile-photo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/player">) {
   const { t } = await getI18n(params);
@@ -26,10 +27,11 @@ export default async function PlayerHome({ params }: PageProps<"/[lang]/player">
   return (
     <div className="page stack-xl">
       <h1 className="sr-only">{t("player.home.title", { name: me.name })}</h1>
+      <ProfileBanner name={me.name} levelLabel={t(`levels.${myRecord.level}`)} />
       <div className="split">
         <section className="court" aria-labelledby="level-heading">
           <p className="label on-court-2">{t("player.home.yourLevel")}</p>
-          <h2 id="level-heading" className="display" style={{ fontSize: "clamp(2.6rem, 8vw, 4.6rem)" }}>
+          <h2 id="level-heading" className="display" style={{ fontSize: "clamp(2.2rem, 6.5vw, 3.6rem)" }}>
             {t(`levels.${myRecord.level}`)}
           </h2>
           <hr className="service-line" />
@@ -92,6 +94,9 @@ export default async function PlayerHome({ params }: PageProps<"/[lang]/player">
               </Link>
               <Link href={`/${locale}/player/match`} className="btn btn-ghost">
                 {t("player.home.findMatch")}
+              </Link>
+              <Link href={`/${locale}/player/academy`} className="btn btn-ghost">
+                {t("player.home.joinAcademy")}
               </Link>
             </div>
           </section>
