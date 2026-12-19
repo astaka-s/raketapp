@@ -1,0 +1,41 @@
+{
+  "skills": {
+    "antislop": {
+      "computedHash": "4c9217f733127ecfebdf57ff2c41053071e6d549c0c70c4d124ff29dd0d6a4b5",
+      "installMode": "copy",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-code": {
+      "computedHash": "c782f8d4f928b792d3d2326db7d6ddcda01606242c1d8bca5822aa3af3581155",
+      "installMode": "copy",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-copywriting": {
+      "computedHash": "a962d0633adffc3dd03737c03c5d6ff0e4b77a13106752fd223849303130b0bd",
+      "installMode": "copy",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-human": {
+      "computedHash": "af65dbb885e25b368587234d79c13bb1c2f43bcd37661a797a0f02f826683190",
+      "installMode": "copy",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-layoutmobile": {
+      "computedHash": "c3f54f8a065e9c371a9c5bb5076b41fc06bbeaeaca125f35459a4b8b17be34f2",
+      "installMode": "copy",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-ui": {
+      "computedHash": "ccf43c7809017112bbeefad6a55fcf0d990e7d9bd7a820a1c59c47d1f07f42a1",
+      "installMode": "copy",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

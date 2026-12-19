@@ -1,0 +1,66 @@
+# Builds the web prototype as static files and publishes it to GitHub Pages.
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: Deploy web prototype
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      # Pages has no server redirects, so the site root forwards to the Bahasa Indonesia player home.
+      - name: Add root redirect
+        env:
+          BASE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          cat > out/index.html <<HTML
+          <!DOCTYPE html>
+          <html lang="id"><head><meta charset="utf-8"><title>RaketAcademy</title>
+          <meta http-equiv="refresh" content="0; url=${BASE}/id/player/">
+          <link rel="canonical" href="${BASE}/id/player/"></head>
+          <body><a href="${BASE}/id/player/">Buka RaketAcademy</a></body></html>
+          HTML
+          touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

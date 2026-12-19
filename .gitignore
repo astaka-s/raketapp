@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+# Personal Claude Code settings stay on each machine.
+.claude/settings.local.json
