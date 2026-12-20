@@ -266,7 +266,6 @@ function EnrolBody({ program: p, paying, onConfirm }: { program: Program; paying
       <button type="button" className="btn btn-primary" onClick={onConfirm} disabled={paying}>
         {paying ? t("book.paying") : t("book.payAmount", { amount: formatIdr(due, locale) })}
       </button>
-      <p className="hint">{t("book.prototypePayment")}</p>
     </div>
   );
 }

@@ -23,6 +23,7 @@ const NAV: Record<Role, NavItem[]> = {
     { key: "match", path: "/match", icon: "players" },
     { key: "academy", path: "/academy", icon: "class" },
     { key: "progress", path: "/progress", icon: "progress" },
+    { key: "competitions", path: "/competitions", icon: "trophy" },
     { key: "schedule", path: "/schedule", icon: "calendar" },
     { key: "account", path: "/account", icon: "user" },
 
@@ -32,6 +33,7 @@ const NAV: Record<Role, NavItem[]> = {
     { key: "clinics", path: "/clinics", icon: "players" },
     { key: "classes", path: "/classes", icon: "class" },
     { key: "availability", path: "/availability", icon: "clock" },
+    { key: "earnings", path: "/earnings", icon: "money" },
   ],
   academy: [
     { key: "programs", path: "", icon: "class" },

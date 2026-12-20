@@ -29,6 +29,10 @@ export interface PlatformPolicy {
   /** BK-3: number of shares in a split payment. */
   splitPlayers: number;
   rounding: RoundingMode;
+  /** CO-6: the platform's share of a coach's clinic fees, in basis points. */
+  coachCommissionBp: number;
+  /** BK-6: how long the first person on a waitlist has to take a freed place. */
+  waitlistOfferMinutes: number;
 }
 
 export interface VenuePaymentSettings {
@@ -45,6 +49,8 @@ export const PLATFORM_POLICY: PlatformPolicy = {
   holdMinutes: 5,
   splitPlayers: 4,
   rounding: "floor",
+  coachCommissionBp: 1_000,
+  waitlistOfferMinutes: 120,
 };
 
 /** Used for any venue that has not set its own rules. */

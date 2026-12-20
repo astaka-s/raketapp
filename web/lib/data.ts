@@ -411,6 +411,7 @@ export const clinics: Clinic[] = [
   { id: "c-3", coachId: "maya", venueId: "a", courtId: "a3", start: "2026-12-23T10:00:00Z", end: "2026-12-23T11:30:00Z", seats: 4, feePerPlayer: 225_000, level: "silver", focus: "positioning", joined: ["nadia"] },
   { id: "c-4", coachId: "rendy", venueId: "c", courtId: "c1", start: "2026-12-26T00:00:00Z", end: "2026-12-26T01:30:00Z", seats: 8, feePerPlayer: 150_000, focus: "serve", joined: ["intan", "putri", "tara"] },
   { id: "c-5", coachId: "arif", venueId: "a", courtId: "a3", start: "2026-12-26T00:00:00Z", end: "2026-12-26T01:00:00Z", seats: 1, feePerPlayer: 450_000, focus: "wall", joined: [] },
+  { id: "c-6", coachId: "maya", venueId: "a", courtId: "a3", start: "2026-12-28T02:00:00Z", end: "2026-12-28T03:30:00Z", seats: 4, feePerPlayer: 200_000, level: "silver", focus: "vibora", joined: ["nadia"] },
 ];
 
 export function clinicReservation(c: Clinic): Reservation {
@@ -524,7 +525,10 @@ export function reservationsFor(venueId: string, date: string): Reservation[] {
     ),
     ...programReservations(venue, date),
   ];
-  for (const courtId of venueCourts) {
+  // Sample walk-in bookings only fill the next two weeks; further out courts are mostly free,
+  // so a routine class for next term can still find a court every week.
+  const fillerCourts = date <= addDays(TODAY, 14) ? venueCourts : [];
+  for (const courtId of fillerCourts) {
     for (let h = venue.openHour; h < venue.closeHour - 1; h++) {
       const busyChance = h >= 17 ? 0.55 : 0.25;
       if (seeded(`${courtId}${date}${h}`) >= busyChance) continue;
@@ -607,6 +611,8 @@ export interface ScheduleItem {
   amount: number;
   /** Shown on the e-ticket. */
   code: string;
+  /** Paid with a clinic pass: the pass gets the session back on a full refund. */
+  passId?: string;
   /**
    * The cancellation tiers in force when it was paid. A venue changing its
    * rules later does not change bookings already made.
@@ -617,6 +623,9 @@ export interface ScheduleItem {
 export const mySchedule: ScheduleItem[] = [
   { id: "s-1", kind: "match", title: "Daniel, Dimas, Bayu, Sari", venueId: "a", courtId: "a3", start: "2026-12-23T12:00:00Z", end: "2026-12-23T13:30:00Z", amount: 168_750, code: "RA-7Q4K" },
   { id: "s-2", kind: "lesson", title: "Coach Arif, 1:1", venueId: "a", courtId: "a2", start: "2026-12-23T01:00:00Z", end: "2026-12-23T02:00:00Z", amount: 750_000, code: "RA-2M8D" },
+  { id: "s-3", kind: "court", title: "Main bareng Dimas", venueId: "a", courtId: "a1", start: "2026-12-27T00:00:00Z", end: "2026-12-27T01:30:00Z", amount: 675_000, code: "RA-9F3T" },
+  { id: "s-4", kind: "match", title: "Daniel, Yoga, Adit, Nadia", venueId: "b", courtId: "b1", start: "2026-12-29T12:00:00Z", end: "2026-12-29T13:30:00Z", amount: 142_500, code: "RA-4H7W" },
+  { id: "s-5", kind: "lesson", title: "Coach Arif, 1:1", venueId: "a", courtId: "a2", start: "2026-12-30T01:00:00Z", end: "2026-12-30T02:00:00Z", amount: 750_000, code: "RA-6K2P" },
 ];
 
 export interface PastMatch {

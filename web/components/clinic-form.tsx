@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { COACH_ME, LEVELS, SKILLS, clinicReservation, coachById, nextDays, venueById, type LevelId, type Skill } from "@/lib/data";
-import { formatDay, formatIdr, formatPercent } from "@/lib/format";
+import { formatIdr, formatPercent } from "@/lib/format";
 import { bookClinic, clinicPrice } from "@/lib/rules";
 import { addClinic, useCreatedClinics } from "@/lib/store";
+import { DateStrip } from "./date-strip";
 
 const DURATIONS = [60, 90, 120];
 /** One padel court holds up to 8 players drilling at once. */
@@ -78,16 +79,10 @@ export function ClinicForm() {
               ))}
             </select>
           </div>
-          <div className="field">
-            <label htmlFor="c-date">{t("clinic.fDate")}</label>
-            <select id="c-date" className="select" value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={error?.field === "slot"}>
-              {days.map((d) => (
-                <option key={d} value={d}>
-                  {formatDay(`${d}T05:00:00Z`, venue.timezone, locale)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <fieldset className="stack-sm" style={{ gridColumn: "1 / -1", minWidth: 0 }}>
+            <legend>{t("clinic.fDate")}</legend>
+            <DateStrip days={days} value={date} onChange={setDate} label={t("clinic.fDate")} timeZone={venue.timezone} />
+          </fieldset>
           <div className="field">
             <label htmlFor="c-hour">{t("clinic.fStart")}</label>
             <select id="c-hour" className="select" value={hour} onChange={(e) => setHour(Number(e.target.value))} aria-invalid={error?.field === "slot"}>

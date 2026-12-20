@@ -15,8 +15,10 @@ import {
   venues,
   type CourtType,
 } from "@/lib/data";
-import { formatDay, formatIdr, formatTzName } from "@/lib/format";
+import { formatIdr, formatTzName } from "@/lib/format";
 import { EmptyState } from "./states";
+import { DateStrip } from "./date-strip";
+import { VenueRatingBadge } from "./venue-rating";
 
 const DURATIONS = [60, 90, 120] as const;
 const TYPES: CourtType[] = ["indoor", "outdoor", "panoramic"];
@@ -40,7 +42,7 @@ export function freeStarts(venueId: string, date: string, minutes: number, types
 
 export function BookSearch() {
   const { t, locale } = useI18n();
-  const days = nextDays(7);
+  const days = nextDays(14);
   const [date, setDate] = useState(days[0]);
   const [minutes, setMinutes] = useState<number>(90);
   const [types, setTypes] = useState<CourtType[]>([]);
@@ -71,19 +73,7 @@ export function BookSearch() {
       <form className="stack-lg" aria-label={t("book.filters")} onSubmit={(e) => e.preventDefault()}>
         <fieldset className="stack-sm">
           <legend>{t("book.date")}</legend>
-          <div className="chips">
-            {days.map((d) => (
-              <button
-                key={d}
-                type="button"
-                className="chip chip-day"
-                aria-pressed={d === date}
-                onClick={() => setDate(d)}
-              >
-                {formatDay(`${d}T05:00:00Z`, "Asia/Jakarta", locale)}
-              </button>
-            ))}
-          </div>
+          <DateStrip days={days} value={date} onChange={setDate} label={t("book.date")} />
         </fieldset>
         <fieldset className="stack-sm">
           <legend>{t("book.duration")}</legend>
@@ -160,6 +150,7 @@ export function BookSearch() {
                       {venue.area} · {formatTzName(venue.timezone, locale)} ·{" "}
                       {t("account.kmAway", { km: Math.max(1, Math.round(distance[venue.id])) })}
                     </p>
+                    <VenueRatingBadge venueId={venue.id} />
                   </div>
                   <p className="num" style={{ fontSize: "1.2rem" }}>
                     {t("book.fromPerHour", { amount: formatIdr(venue.offPeakPerHour, locale) })}

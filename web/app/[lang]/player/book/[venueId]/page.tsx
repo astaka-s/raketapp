@@ -7,6 +7,7 @@ import { venueById, venues } from "@/lib/data";
 import { formatTzName } from "@/lib/format";
 import { VenueBooking } from "@/components/venue-booking";
 import { LoadingLine } from "@/components/states";
+import { VenueRatingBadge } from "@/components/venue-rating";
 
 export function generateStaticParams() {
   return locales.flatMap((lang) => venues.map((v) => ({ lang, venueId: v.id })));
@@ -35,6 +36,9 @@ export default async function VenuePage({ params }: PageProps<"/[lang]/player/bo
           </h1>
           <p className="muted">
             {venue.area} · {formatTzName(venue.timezone, locale)}
+          </p>
+          <p>
+            <VenueRatingBadge venueId={venue.id} />
           </p>
         </div>
       </div>

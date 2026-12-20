@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
-import { ME, cities, clinics as sampleClinics, distanceKm, venueById, venues, type CityId, type Clinic, type LevelId, type Program, type ScheduleItem } from "./data";
+import { useMemo, useSyncExternalStore, type CSSProperties } from "react";
+import { ME, PROTOTYPE_NOW, cities, clinics as sampleClinics, distanceKm, venueById, venues, type CityId, type Clinic, type LevelId, type Program, type ScheduleItem } from "./data";
 import { resolvePolicy, type PaymentPolicy, type VenuePaymentSettings } from "./policy";
+import { venueReviews as sampleReviews, type PassProduct, type VenueReview } from "./features";
 
 /**
  * Things made in the prototype (bookings, enrolments, new programs) live in
@@ -152,14 +153,65 @@ export function useMyArea() {
   }, [stored]);
 }
 
+/**
+ * Where the photo sits inside a frame. x and y move the photo by a share of the frame
+ * (percent, -100 to 100), zoom scales it (PHOTO_MIN_ZOOM to PHOTO_MAX_ZOOM). The photo first
+ * covers the frame, then moves and scales freely, so a face can go anywhere in the frame.
+ */
+export interface PhotoCrop {
+  x: number;
+  y: number;
+  zoom: number;
+}
 export interface ProfilePhoto {
   id: "me";
   dataUrl: string;
+  /** The big photo behind Beranda. */
+  hero: PhotoCrop;
+  /** The small round photo used on other pages. */
+  avatar: PhotoCrop;
 }
-const profilePhotoStore = createListStore<ProfilePhoto>("ra-prototype-profile-photo");
-export const useProfilePhoto = (): string | undefined => profilePhotoStore.use()[0]?.dataUrl;
-export const saveProfilePhoto = (dataUrl: string) => profilePhotoStore.put({ id: "me", dataUrl });
+export const PHOTO_MIN_ZOOM = 0.5;
+export const PHOTO_MAX_ZOOM = 4;
+export const DEFAULT_CROP: PhotoCrop = { x: 0, y: 0, zoom: 1 };
+
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+export function normaliseCrop(c: Partial<PhotoCrop> | undefined): PhotoCrop {
+  return {
+    x: clamp(typeof c?.x === "number" ? c.x : 0, -100, 100),
+    y: clamp(typeof c?.y === "number" ? c.y : 0, -100, 100),
+    zoom: clamp(typeof c?.zoom === "number" ? c.zoom : 1, PHOTO_MIN_ZOOM, PHOTO_MAX_ZOOM),
+  };
+}
+
+type StoredPhoto = { id: "me"; dataUrl: string; hero?: PhotoCrop; avatar?: PhotoCrop; zoom?: number };
+const profilePhotoStore = createListStore<StoredPhoto>("ra-prototype-profile-photo");
+export function useProfilePhoto(): ProfilePhoto | undefined {
+  const raw = profilePhotoStore.use()[0];
+  return useMemo(() => {
+    if (!raw?.dataUrl) return undefined;
+    // Photos saved before the two crops existed only had one zoom.
+    const legacy = { zoom: raw.zoom };
+    return {
+      id: "me",
+      dataUrl: raw.dataUrl,
+      hero: normaliseCrop(raw.hero ?? legacy),
+      avatar: normaliseCrop(raw.avatar ?? legacy),
+    };
+  }, [raw]);
+}
+export const saveProfilePhoto = (dataUrl: string, hero: PhotoCrop, avatar: PhotoCrop) =>
+  profilePhotoStore.put({ id: "me", dataUrl, hero: normaliseCrop(hero), avatar: normaliseCrop(avatar) });
 export const clearProfilePhoto = () => profilePhotoStore.remove("me");
+
+/** The same crop everywhere: cover the frame, then move and zoom around its centre. */
+export function photoCropStyle(crop: PhotoCrop): CSSProperties {
+  return {
+    objectPosition: "50% 50%",
+    transform: `translate(${crop.x}%, ${crop.y}%) scale(${crop.zoom})`,
+    transformOrigin: "50% 50%",
+  };
+}
 
 export function bookingCode(): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -180,3 +232,106 @@ export function useNowSeconds(): number {
     () => 0,
   );
 }
+
+/* ---------- Sparring ---------- */
+
+export interface StoredSparring {
+  id: string;
+  venueId: string;
+  courtId: string;
+  start: string;
+  end: string;
+  team: [string, string];
+}
+const mySparringStore = createListStore<StoredSparring>("ra-prototype-sparring");
+export const useMySparring = mySparringStore.use;
+export const addSparring = mySparringStore.add;
+export const removeSparring = mySparringStore.remove;
+
+/** Sample posts this player has accepted, with the partner they brought. */
+const sparringTakenStore = createListStore<{ id: string; partnerId: string }>("ra-prototype-sparring-taken");
+export const useSparringTaken = sparringTakenStore.use;
+export const takeSparring = (postId: string, partnerId: string) => sparringTakenStore.put({ id: postId, partnerId });
+export const releaseSparring = sparringTakenStore.remove;
+
+/* ---------- Venue reviews ---------- */
+
+const reviewStore = createListStore<VenueReview>("ra-prototype-reviews");
+export const useMyReviews = reviewStore.use;
+export const saveReview = reviewStore.put;
+export function useVenueReviews(): VenueReview[] {
+  const mine = reviewStore.use();
+  return useMemo(() => [...sampleReviews, ...mine], [mine]);
+}
+
+/* ---------- Reschedule ---------- */
+
+export interface Reschedule {
+  /** The schedule item id. */
+  id: string;
+  start: string;
+  end: string;
+  courtId: string;
+  /** New full price minus the old one; positive is paid now, negative is refunded. */
+  priceDelta: number;
+}
+const rescheduleStore = createListStore<Reschedule>("ra-prototype-reschedules");
+export const useReschedules = rescheduleStore.use;
+export const saveReschedule = rescheduleStore.put;
+
+/* ---------- Clinic passes ---------- */
+
+export interface OwnedPass {
+  id: string;
+  productId: string;
+  sessions: number;
+  used: number;
+  expires: string;
+}
+const passStore = createListStore<OwnedPass>("ra-prototype-passes");
+export const useMyPasses = passStore.use;
+export function buyPass(product: PassProduct, code: string): OwnedPass {
+  const expires = new Date(new Date(PROTOTYPE_NOW).getTime() + product.validDays * 86_400_000).toISOString();
+  const pass = { id: `pass-${code}`, productId: product.id, sessions: product.sessions, used: 0, expires };
+  passStore.add(pass);
+  return pass;
+}
+export const updatePass = passStore.put;
+
+/** The pass with sessions left that runs out first. */
+export function activePass(passes: OwnedPass[]): OwnedPass | undefined {
+  return passes
+    .filter((p) => p.used < p.sessions && p.expires > PROTOTYPE_NOW)
+    .sort((a, b) => a.expires.localeCompare(b.expires))[0];
+}
+
+/* ---------- Waitlists ---------- */
+
+export interface WaitlistEntry {
+  id: string;
+  kind: "clinic" | "court";
+  /** Clinic id, or venue:start:minutes for a court slot. */
+  refId: string;
+  venueId: string;
+  start: string;
+  end: string;
+  title: string;
+  position: number;
+}
+const waitlistStore = createListStore<WaitlistEntry>("ra-prototype-waitlist");
+export const useWaitlist = waitlistStore.use;
+export const joinWaitlist = waitlistStore.put;
+export const leaveWaitlist = waitlistStore.remove;
+
+/* ---------- Coach payout account ---------- */
+
+export interface PayoutAccount {
+  id: "me";
+  bank: string;
+  holder: string;
+  /** Only the last four digits are kept on the device. */
+  last4: string;
+}
+const payoutAccountStore = createListStore<PayoutAccount>("ra-prototype-payout-account");
+export const usePayoutAccount = (): PayoutAccount | undefined => payoutAccountStore.use()[0];
+export const savePayoutAccount = (a: Omit<PayoutAccount, "id">) => payoutAccountStore.put({ id: "me", ...a });

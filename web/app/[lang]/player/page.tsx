@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getI18n } from "@/i18n/server";
-import { ME, coachById, myMatches, myRecord, playerById, venueById } from "@/lib/data";
+import { ME, myMatches, myRecord, playerById, venueById } from "@/lib/data";
 import { formatDay, formatPercent, formatRating } from "@/lib/format";
 import { nextLevel } from "@/lib/rules";
-import { UpcomingList } from "@/components/upcoming";
+import { ScheduleCalendar } from "@/components/schedule-calendar";
+import { SkillDashboard } from "@/components/skill-dashboard";
 import { ProfileBanner } from "@/components/profile-photo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/player">) {
@@ -20,15 +21,14 @@ export default async function PlayerHome({ params }: PageProps<"/[lang]/player">
   const ratingGap = next ? Math.max(next.min - me.rating, 0) : 0;
   const itemsLeft = total - done;
   const needsScore = myMatches.filter((m) => m.status === "needs_score");
-  const lastAssessment = myRecord.assessments.at(-1)!;
   const history = myRecord.ratingHistory;
   const change = history.at(-1)! - history.at(-2)!;
 
   return (
-    <div className="page stack-xl">
+    <div className="page stack-xl home-page">
       <h1 className="sr-only">{t("player.home.title", { name: me.name })}</h1>
       <ProfileBanner name={me.name} levelLabel={t(`levels.${myRecord.level}`)} />
-      <div className="split">
+      <div className="home-cards">
         <section className="court" aria-labelledby="level-heading">
           <p className="label on-court-2">{t("player.home.yourLevel")}</p>
           <h2 id="level-heading" className="display" style={{ fontSize: "clamp(2.2rem, 6.5vw, 3.6rem)" }}>
@@ -48,9 +48,10 @@ export default async function PlayerHome({ params }: PageProps<"/[lang]/player">
                 })}
                 {change >= 0 ? " ▲" : " ▼"}
               </p>
-              <p className="on-court-2">
-                {t("player.home.reliability", { value: formatPercent(me.reliability / 100, locale) })}
-              </p>
+              <div>
+                <p>{t("player.home.reliability", { value: formatPercent(me.reliability / 100, locale) })}</p>
+                <p className="small on-court-2">{t("player.home.reliabilityHint")}</p>
+              </div>
             </div>
           </div>
           <hr className="service-line" />
@@ -82,79 +83,46 @@ export default async function PlayerHome({ params }: PageProps<"/[lang]/player">
             </div>
           ) : null}
         </section>
-
-        <div className="stack-lg">
-          <section className="stack" aria-labelledby="act-heading">
-            <h2 id="act-heading" className="h2">
-              {t("player.home.playNext")}
-            </h2>
-            <div className="btn-row">
-              <Link href={`/${locale}/player/book`} className="btn btn-primary">
-                {t("player.home.bookCourt")}
-              </Link>
-              <Link href={`/${locale}/player/match`} className="btn btn-ghost">
-                {t("player.home.findMatch")}
-              </Link>
-              <Link href={`/${locale}/player/academy`} className="btn btn-ghost">
-                {t("player.home.joinAcademy")}
-              </Link>
-            </div>
-          </section>
-
-          {needsScore.length > 0 ? (
-            <section className="stack" aria-labelledby="score-heading">
-              <h2 id="score-heading" className="h2">
-                {t("player.home.scoreDue")}
-              </h2>
-              <ul className="list">
-                {needsScore.map((m) => {
-                  const v = venueById(m.venueId)!;
-                  const names = (ids: string[]) => ids.map((id) => playerById(id)?.name).join(" & ");
-                  return (
-                    <li key={m.id} className="row-between">
-                      <div>
-                        <p className="h3">
-                          {names(m.teamA)} {t("common.vs")} {names(m.teamB)}
-                        </p>
-                        <p className="muted small">
-                          {formatDay(m.start, v.timezone, locale)} · {v.name}
-                        </p>
-                      </div>
-                      <Link href={`/${locale}/player/matches/${m.id}`} className="btn btn-secondary btn-small">
-                        {t("player.home.enterScore")}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ) : null}
-
-          <section className="stack" aria-labelledby="note-heading">
-            <h2 id="note-heading" className="h2">
-              {t("player.home.coachNote")}
-            </h2>
-            <blockquote className="notice" style={{ margin: 0 }}>
-              <p>{t(`sample.${lastAssessment.note}`)}</p>
-              <p className="muted small" style={{ marginTop: "var(--s2)" }}>
-                {coachById(lastAssessment.coachId)?.name} ·{" "}
-                {formatDay(`${lastAssessment.date}T05:00:00Z`, "Asia/Jakarta", locale)}
-              </p>
-            </blockquote>
-            <Link href={`/${locale}/player/progress`}>{t("player.home.seeProgress")}</Link>
-          </section>
-        </div>
-      </div>
-
-      <section className="stack" aria-labelledby="upcoming-heading">
-        <div className="row-between">
-          <h2 id="upcoming-heading" className="h2">
-            {t("player.home.upcoming")}
+        <SkillDashboard />
+      {needsScore.length > 0 ? (
+        <section className="stack" aria-labelledby="score-heading">
+          <h2 id="score-heading" className="h2">
+            {t("player.home.scoreDue")}
           </h2>
-          <Link href={`/${locale}/player/schedule`}>{t("player.home.allSchedule")}</Link>
-        </div>
-        <UpcomingList limit={3} />
-      </section>
+          <ul className="list">
+            {needsScore.map((m) => {
+              const v = venueById(m.venueId)!;
+              const names = (ids: string[]) => ids.map((id) => playerById(id)?.name).join(" & ");
+              return (
+                <li key={m.id} className="row-between">
+                  <div>
+                    <p className="h3">
+                      {names(m.teamA)} {t("common.vs")} {names(m.teamB)}
+                    </p>
+                    <p className="muted small">
+                      {formatDay(m.start, v.timezone, locale)} · {v.name}
+                    </p>
+                  </div>
+                  <Link href={`/${locale}/player/matches/${m.id}`} className="btn btn-secondary btn-small">
+                    {t("player.home.enterScore")}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+        <section className="stack" aria-labelledby="cal-heading">
+          <div className="row-between">
+            <h2 id="cal-heading" className="h2">
+              {t("player.home.next14")}
+            </h2>
+            <Link href={`/${locale}/player/schedule`}>{t("player.home.allSchedule")}</Link>
+          </div>
+          <ScheduleCalendar />
+        </section>
+      </div>
     </div>
   );
 }

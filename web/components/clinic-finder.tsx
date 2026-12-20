@@ -7,7 +7,22 @@ import { useI18n } from "@/i18n/client";
 import { ME, PROTOTYPE_NOW, coachById, courtById, playerById, venueById, type Clinic } from "@/lib/data";
 import { formatDay, formatIdr, formatTime, formatTzName } from "@/lib/format";
 import { levelOf, priceOfClinic, shareBp } from "@/lib/rules";
-import { addScheduleItem, bookingCode, joinClinic, useClinics, useMyArea, usePaymentPolicy } from "@/lib/store";
+import { PASS_SESSION_CAP, passTopUp, sampleWaitlistCounts } from "@/lib/features";
+import {
+  activePass,
+  addScheduleItem,
+  bookingCode,
+  joinClinic,
+  joinWaitlist,
+  leaveWaitlist,
+  updatePass,
+  useClinics,
+  useMyArea,
+  useMyPasses,
+  usePaymentPolicy,
+  useWaitlist,
+} from "@/lib/store";
+import { PassPanel } from "./passes";
 import { AreaNote } from "./area-note";
 import { Dialog } from "./dialog";
 import { tierLabel } from "./policy-text";
@@ -69,6 +84,8 @@ export function ClinicFinder() {
         </div>
         <AreaNote />
       </div>
+
+      <PassPanel />
 
       {notice ? (
         <p className="notice" role="status">
@@ -137,6 +154,7 @@ function ClinicRow({ clinic: c, fromLink, onJoin }: { clinic: Clinic; fromLink: 
   const price = priceOfClinic(c)!;
   const full = c.joined.length >= c.seats;
   const iAmIn = c.joined.includes(ME);
+  const waiting = useWaitlist().find((w) => w.id === `wl-${c.id}`);
   return (
     <li className="clinic-row">
       <div className="stack-sm">
@@ -166,10 +184,39 @@ function ClinicRow({ clinic: c, fromLink, onJoin }: { clinic: Clinic; fromLink: 
         </p>
         {iAmIn ? (
           <span className="tag tag-solid">{t("clinic.joined")}</span>
-        ) : (
-          <button type="button" className="btn btn-secondary btn-small" disabled={full} onClick={onJoin}>
-            {full ? t("clinic.full") : t("clinic.join")}
+        ) : !full ? (
+          <button type="button" className="btn btn-secondary btn-small" onClick={onJoin}>
+            {t("clinic.join")}
           </button>
+        ) : waiting ? (
+          <>
+            <span className="tag tag-solid">{t("waitlist.position", { n: waiting.position })}</span>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => leaveWaitlist(waiting.id)}>
+              {t("waitlist.leave")}
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="tag">{t("clinic.full")}</span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-small"
+              onClick={() =>
+                joinWaitlist({
+                  id: `wl-${c.id}`,
+                  kind: "clinic",
+                  refId: c.id,
+                  venueId: c.venueId,
+                  start: c.start,
+                  end: c.end,
+                  title: t("clinic.headline", { skill: t(`skills.${c.focus}`), coach: coach.name }),
+                  position: (sampleWaitlistCounts[c.id] ?? 0) + 1,
+                })
+              }
+            >
+              {t("waitlist.join")}
+            </button>
+          </>
         )}
       </div>
     </li>
@@ -183,7 +230,10 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
   const price = priceOfClinic(c)!;
   const policy = usePaymentPolicy(c.venueId);
   const tiers = policy.cancellationTiers;
-  const [method, setMethod] = useState<(typeof PAY_METHODS)[number]>("qris");
+  const pass = activePass(useMyPasses());
+  const [method, setMethod] = useState<(typeof PAY_METHODS)[number] | "pass">(pass ? "pass" : "qris");
+  const usingPass = method === "pass" && pass !== undefined;
+  const payNow = usingPass ? passTopUp(price.perPlayer) : price.perPlayer;
   const [error, setError] = useState("");
   // Seats are re-checked at payment; the real API takes the seat in the same transaction.
   const live = useClinics().find((x) => x.id === c.id) ?? c;
@@ -207,13 +257,23 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
       </dl>
       <div className="field">
         <label htmlFor="clinic-pay">{t("book.method")}</label>
-        <select id="clinic-pay" className="select" value={method} onChange={(e) => setMethod(e.target.value as (typeof PAY_METHODS)[number])}>
+        <select id="clinic-pay" className="select" value={method} onChange={(e) => setMethod(e.target.value as (typeof PAY_METHODS)[number] | "pass")}>
+          {pass ? (
+            <option value="pass">{t("passes.payWith", { left: pass.sessions - pass.used })}</option>
+          ) : null}
           {PAY_METHODS.map((m) => (
             <option key={m} value={m}>
               {t(`payMethods.${m}`)}
             </option>
           ))}
         </select>
+        {usingPass ? (
+          <p className="hint">
+            {payNow > 0
+              ? t("passes.topUp", { cap: formatIdr(PASS_SESSION_CAP, locale), amount: formatIdr(payNow, locale) })
+              : t("passes.covered")}
+          </p>
+        ) : null}
       </div>
       <div className="stack-sm">
         <h3 className="h3">{t("book.cancelPolicy")}</h3>
@@ -223,7 +283,16 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
             {tiers.map((tier, i) => (
               <tr key={tier.hoursBefore}>
                 <th scope="row">{tierLabel(t, tiers, i)}</th>
-                <td className="right num">{formatIdr(shareBp(price.perPlayer, tier.refundBp, policy.rounding), locale)}</td>
+                <td className="right num">
+                  {usingPass
+                    ? [
+                        tier.refundBp === 10_000 ? t("passes.sessionReturns") : t("passes.sessionLost"),
+                        payNow > 0 ? formatIdr(shareBp(payNow, tier.refundBp, policy.rounding), locale) : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" + ")
+                    : formatIdr(shareBp(payNow, tier.refundBp, policy.rounding), locale)}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -243,6 +312,7 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
             return;
           }
           joinClinic(c.id);
+          if (usingPass && pass) updatePass({ ...pass, used: pass.used + 1 });
           addScheduleItem({
             id: `cl-${c.id}`,
             kind: "clinic",
@@ -251,16 +321,18 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
             courtId: c.courtId,
             start: c.start,
             end: c.end,
-            amount: price.perPlayer,
+            amount: payNow,
             code: bookingCode(),
             cancellationTiers: tiers,
+            ...(usingPass && pass ? { passId: pass.id } : {}),
           });
           onJoined(coach.name);
         }}
       >
-        {t("clinic.payJoin", { amount: formatIdr(price.perPlayer, locale) })}
+        {usingPass && payNow === 0
+          ? t("passes.joinWithPass")
+          : t("clinic.payJoin", { amount: formatIdr(payNow, locale) })}
       </button>
-      <p className="hint">{t("book.prototypePayment")}</p>
     </div>
   );
 }

@@ -14,8 +14,18 @@ import {
 } from "@/lib/data";
 import { formatDay, formatIdr, formatTime, formatTzName } from "@/lib/format";
 import { assignCourt, courtPrice, freeCourtCount, peakKind, shareBp, splitEvenly } from "@/lib/rules";
-import { addScheduleItem, bookingCode, useCreatedClinics, useNowSeconds, usePaymentPolicy } from "@/lib/store";
+import {
+  addScheduleItem,
+  bookingCode,
+  joinWaitlist,
+  leaveWaitlist,
+  useCreatedClinics,
+  useNowSeconds,
+  usePaymentPolicy,
+  useWaitlist,
+} from "@/lib/store";
 import { splitTerms, tierLabel } from "./policy-text";
+import { DateStrip } from "./date-strip";
 
 const DURATIONS = [60, 90, 120];
 export const PAY_METHODS = ["qris", "gopay", "ovo", "dana", "shopeepay", "va", "card"] as const;
@@ -26,7 +36,7 @@ type Stage = "pick" | "checkout" | "paying" | "done" | "expired";
 export function VenueBooking({ venue }: { venue: Venue }) {
   const { t, locale } = useI18n();
   const params = useSearchParams();
-  const days = nextDays(7);
+  const days = nextDays(14);
   const initialDate = days.includes(params.get("date") ?? "") ? params.get("date")! : days[0];
   const initialMinutes = DURATIONS.includes(Number(params.get("minutes"))) ? Number(params.get("minutes")) : 90;
 
@@ -42,6 +52,7 @@ export function VenueBooking({ venue }: { venue: Venue }) {
   const now = useNowSeconds();
   const createdClinics = useCreatedClinics();
   const policy = usePaymentPolicy(venue.id);
+  const waitlist = useWaitlist();
   const tiers = policy.cancellationTiers;
   const holdSeconds = policy.holdMinutes * 60;
 
@@ -111,19 +122,13 @@ export function VenueBooking({ venue }: { venue: Venue }) {
     <div className="split">
       <div className="stack-lg">
         <div className="stack">
-          <div className="chips" role="group" aria-label={t("book.date")}>
-            {days.map((d) => (
-              <button
-                key={d}
-                type="button"
-                className="chip chip-day"
-                aria-pressed={d === date}
-                onClick={() => changeFilter(() => setDate(d))}
-              >
-                {formatDay(`${d}T05:00:00Z`, venue.timezone, locale)}
-              </button>
-            ))}
-          </div>
+          <DateStrip
+            days={days}
+            value={date}
+            onChange={(d) => changeFilter(() => setDate(d))}
+            label={t("book.date")}
+            timeZone={venue.timezone}
+          />
           <div className="chips" role="group" aria-label={t("book.duration")}>
             {DURATIONS.map((d) => (
               <button
@@ -153,6 +158,43 @@ export function VenueBooking({ venue }: { venue: Venue }) {
               const past = s <= PROTOTYPE_NOW;
               const free = past ? 0 : freeCourtCount(venue.id, s, e, extraRes);
               const isSel = selected?.hour === h;
+              const wlId = `wl-${venue.id}-${s}-${minutes}`;
+              const waiting = waitlist.find((w) => w.id === wlId);
+              if (!past && free === 0) {
+                // BK-6: a full slot can be queued for; the first in line is offered a freed court.
+                return (
+                  <li key={h}>
+                    <div className="slot slot-full">
+                      <span className="slot-time">
+                        {formatTime(s, venue.timezone, locale)}–{formatTime(e, venue.timezone, locale)}
+                      </span>
+                      <span className="slot-sub">
+                        {waiting ? t("waitlist.position", { n: waiting.position }) : t("book.full")}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-small"
+                        onClick={() =>
+                          waiting
+                            ? leaveWaitlist(wlId)
+                            : joinWaitlist({
+                                id: wlId,
+                                kind: "court",
+                                refId: `${venue.id}:${s}:${minutes}`,
+                                venueId: venue.id,
+                                start: s,
+                                end: e,
+                                title: t("waitlist.courtTitle", { venue: venue.name }),
+                                position: 1,
+                              })
+                        }
+                      >
+                        {waiting ? t("waitlist.leave") : t("waitlist.join")}
+                      </button>
+                    </div>
+                  </li>
+                );
+              }
               return (
                 <li key={h}>
                   <button
@@ -200,7 +242,7 @@ export function VenueBooking({ venue }: { venue: Venue }) {
             </p>
             <p>{t("book.assignedCourt", { court: confirmed.courtName })}</p>
             <p>{t("book.confirmedBody", { amount: formatIdr(confirmed.paid, locale) })}</p>
-            {split ? <p className="hint">{t("book.splitLinksPrototype", { others: policy.splitPlayers - 1 })}</p> : null}
+            {split ? <p className="hint">{t("book.splitLinks", { others: policy.splitPlayers - 1 })}</p> : null}
             <div className="btn-row">
               <Link href={`/${locale}/player/schedule`} className="btn btn-secondary btn-small">
                 {t("book.openTicket")}
@@ -326,7 +368,6 @@ export function VenueBooking({ venue }: { venue: Venue }) {
                 <button type="button" className="btn btn-primary" onClick={pay} disabled={stage === "paying"}>
                   {stage === "paying" ? t("book.paying") : t("book.payAmount", { amount: formatIdr(payNow, locale) })}
                 </button>
-                <p className="hint">{t("book.prototypePayment")}</p>
               </div>
             )}
           </>

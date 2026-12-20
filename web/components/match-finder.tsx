@@ -20,13 +20,14 @@ import { findAutoMatch, type AutoMatchResult, type TimeWindow } from "@/lib/rule
 import { addScheduleItem, bookingCode } from "@/lib/store";
 import { EmptyState, LoadingLine } from "./states";
 import { PlayerAvatar } from "./profile-photo";
+import { DateStrip } from "./date-strip";
 
 const WINDOWS: TimeWindow[] = ["morning", "afternoon", "evening"];
 
 export function AutoMatch() {
   const { t, locale } = useI18n();
   const me = playerById(ME)!;
-  const days = nextDays(7).slice(1);
+  const days = nextDays(14);
   const { venueIds: nearIds } = useMyArea();
   const [picked, setVenueIds] = useState<string[]>(me.homeVenueIds);
   // Only venues inside the player's area count, even if picked before the area changed.
@@ -112,13 +113,7 @@ export function AutoMatch() {
         </fieldset>
         <fieldset className="stack-sm">
           <legend>{t("book.date")}</legend>
-          <div className="chips">
-            {days.map((d) => (
-              <button key={d} type="button" className="chip chip-day" aria-pressed={d === date} onClick={() => setDate(d)}>
-                {formatDay(`${d}T05:00:00Z`, "Asia/Jakarta", locale)}
-              </button>
-            ))}
-          </div>
+          <DateStrip days={days} value={date} onChange={setDate} label={t("book.date")} />
         </fieldset>
         <fieldset className="stack-sm">
           <legend>{t("match.window")}</legend>

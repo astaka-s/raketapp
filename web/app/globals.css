@@ -641,6 +641,10 @@ main {
 .stack-xl > * + * {
   margin-top: var(--s7);
 }
+/* A visually hidden heading takes no room, so the block after it starts flush. */
+.stack-xl > .sr-only + * {
+  margin-top: 0;
+}
 .stack-sm > * + * {
   margin-top: var(--s2);
 }
@@ -949,10 +953,13 @@ fieldset {
   border-color: var(--btn2);
 }
 .slot:disabled {
-  border-style: dashed;
   border-color: var(--line-soft);
-  background: repeating-linear-gradient(-45deg, var(--paper-2) 0 6px, transparent 6px 12px);
+  background: transparent;
   color: var(--ink-2);
+  opacity: 0.6;
+}
+.slot:disabled .slot-time {
+  text-decoration: line-through;
 }
 .slot .slot-sub {
   font-weight: 500;
@@ -1067,6 +1074,7 @@ fieldset {
   border-bottom: 1px solid var(--line-soft);
   position: sticky;
   top: 0;
+  z-index: 5;
   background: var(--surface);
 }
 .dialog-body {
@@ -1174,18 +1182,36 @@ fieldset {
   font-size: 1.5rem;
 }
 .avatar-photo {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  flex: none;
+}
+
+/* A cropped photo: a blurred fill underneath, the moved and zoomed photo on top. */
+.photo-fill,
+.photo-cropped {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: center 20%;
   display: block;
-  border: 2px solid var(--surface);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.photo-fill {
+  filter: blur(18px) brightness(0.85);
+  transform: scale(1.15);
 }
 .avatar[data-on-court="true"] {
   background: transparent;
   color: var(--on-court);
-  border: 1.5px solid var(--on-court-2);
+  border: 0;
 }
 .avatar-photo[data-on-court="true"] {
-  border-color: var(--on-court);
+  border: 0;
 }
 
 /* Upper-half profile photo hero on Beranda */
@@ -1193,6 +1219,7 @@ fieldset {
   position: relative;
   width: 100%;
   min-height: clamp(270px, 44svh, 460px);
+  border: 0;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--court);
@@ -1200,13 +1227,22 @@ fieldset {
   display: flex;
   align-items: flex-end;
 }
+.profile-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.profile-backdrop-blur,
+.profile-backdrop-fade {
+  display: none;
+}
 .profile-hero-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  border: 0;
 }
 .profile-hero-empty {
   position: absolute;
@@ -1220,7 +1256,7 @@ fieldset {
   width: clamp(92px, 16vw, 132px);
   height: clamp(92px, 16vw, 132px);
   border-radius: 50%;
-  border: 2px solid var(--on-court-2);
+  border: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1228,7 +1264,7 @@ fieldset {
   font-size: clamp(2.2rem, 5vw, 3.2rem);
   font-weight: 800;
   color: var(--on-court);
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.12);
 }
 .profile-hero-scrim {
   position: relative;
@@ -1266,29 +1302,84 @@ fieldset {
   color: #ffb4ab;
   font-weight: 600;
 }
-.profile-hero-actions {
-  gap: var(--s2);
-}
-.hero-btn {
-  background: #ffffff;
-  color: #14161a;
-  border: 1.5px solid #ffffff;
-}
-.hero-btn:hover:not(:disabled) {
-  background: var(--paper);
-  border-color: var(--paper);
-}
-.hero-btn-ghost {
-  background: rgb(20 22 26 / 0.8);
+.hero-edit-btn {
+  background: rgb(20 22 26 / 0.85);
   color: #ffffff;
-  border: 1.5px solid rgb(255 255 255 / 0.65);
+  border: 0;
 }
-.hero-btn-ghost:hover:not(:disabled) {
+.hero-edit-btn:hover:not(:disabled) {
   background: rgb(20 22 26 / 0.96);
-  border-color: #ffffff;
 }
 .profile-hero :focus-visible {
   outline-color: var(--ball);
+}
+
+/* Interactive crop reposition preview */
+.crop-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--court);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.crop-frame[data-dragging="true"] {
+  cursor: grabbing;
+}
+.crop-guide {
+  position: absolute;
+  inset: 50% 0 0;
+  border-top: 2px dashed rgb(255 255 255 / 0.85);
+  background: linear-gradient(to bottom, rgb(20 22 26 / 0.15), rgb(20 22 26 / 0.45));
+  pointer-events: none;
+}
+.crop-guide span {
+  position: absolute;
+  top: var(--s2);
+  left: var(--s3);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+.crop-target {
+  gap: var(--s2);
+}
+.crop-target-thumb {
+  position: relative;
+  width: 28px;
+  height: 36px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: none;
+}
+.crop-target-thumb[data-round="true"] {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.crop-sliders {
+  display: grid;
+  gap: var(--s3);
+}
+.crop-slider-row {
+  display: grid;
+  gap: var(--s1);
+}
+.crop-slider-row label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.crop-slider-row input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--btn2);
+  cursor: pointer;
 }
 
 /* Camera capture dialog preview */
@@ -1310,30 +1401,162 @@ fieldset {
   transform: scaleX(-1);
 }
 
+/* Beranda below the photo: level card, then games, then training. */
+.home-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--s6);
+  align-items: start;
+}
+/* Desktop: the photo keeps the same 4:5 frame as the crop editor, cards sit beside it. */
+@media (min-width: 720px) {
+  .home-page {
+    display: grid;
+    grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+    gap: var(--s7);
+    align-items: start;
+  }
+  .home-page > * + * {
+    margin-top: 0;
+  }
+  .home-page .profile-hero {
+    aspect-ratio: 4 / 5;
+    min-height: 0;
+    position: sticky;
+    top: var(--s5);
+  }
+  .home-page .profile-hero-scrim {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 @media (max-width: 719px) {
+  .home-page > * + * {
+    margin-top: var(--s5);
+  }
+}
+/* The frame keeps the real shape of where the photo shows (set inline), so the crop matches. */
+.crop-frame {
+  width: auto;
+  max-width: 100%;
+  height: min(52svh, 460px);
+  margin-inline: auto;
+}
+.crop-frame[data-round="true"] {
+  border-radius: 50%;
+  height: auto;
+  width: min(100%, 280px);
+  margin-inline: auto;
+}
+
+@media (max-width: 719px) {
+  /* On phones the photo fills the whole top half, edge to edge, under the header. */
+  body[data-page="home"] .app-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    background: transparent;
+    color: #fff;
+  }
+  body[data-page="home"] .app-header .wordmark {
+    color: #fff;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  }
+  body[data-page="home"] .app-header .header-controls > label {
+    color: #fff;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  }
+  .home-page {
+    margin-top: calc(-1 * var(--s6));
+  }
+  /* The photo is one backdrop for the whole first screen, no frame. It is sharp at the top
+     and, from where the cards start, blurs and fades into the page colour (light or dark). */
   .profile-hero {
-    min-height: clamp(280px, 46svh, 380px);
+    position: static;
+    width: auto;
+    min-height: 0;
+    height: 50svh;
+    margin-inline: calc(-1 * var(--page-pad));
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .profile-backdrop {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+    z-index: 0;
+    background: var(--court);
+  }
+  .profile-backdrop .profile-hero-img,
+  .profile-backdrop .photo-fill {
+    height: 100%;
+  }
+  .profile-backdrop-blur {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(22px) saturate(1.1);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 38%, #000 58%);
+    mask-image: linear-gradient(to bottom, transparent 38%, #000 58%);
+  }
+  .profile-backdrop-fade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      transparent 44%,
+      color-mix(in srgb, var(--paper) 45%, transparent) 62%,
+      color-mix(in srgb, var(--paper) 85%, transparent) 80%,
+      var(--paper) 100%
+    );
+  }
+  .profile-hero-empty {
+    padding-bottom: 50svh;
+  }
+  .profile-hero-scrim {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    justify-content: flex-end;
+    background: none;
+    padding-inline: var(--page-pad);
+  }
+  .profile-hero-identity {
+    position: relative;
+  }
+  .profile-hero-identity::before {
+    content: "";
+    position: absolute;
+    inset: -40px -60px -30px -40px;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(20 22 26 / 0.5), rgb(20 22 26 / 0));
+    pointer-events: none;
+  }
+  .profile-hero-identity p {
+    text-shadow: 0 1px 14px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.5);
+  }
+  .home-page > :not(.profile-hero) {
+    position: relative;
+    z-index: 1;
+  }
+  .profile-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 160px;
+    z-index: 1;
+    background: linear-gradient(to bottom, rgb(20 22 26 / 0.7), rgb(20 22 26 / 0));
+    pointer-events: none;
   }
   .profile-hero-scrim {
     flex-direction: column;
     align-items: flex-start;
   }
-  .profile-hero-empty {
-    padding-bottom: 120px;
-  }
-}
-
-.ticket-code {
-  width: 168px;
-  height: 168px;
-  border: 2px dashed var(--line);
-  border-radius: var(--radius);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-weight: 700;
-  padding: var(--s3);
 }
 
 .kv {
@@ -1477,4 +1700,437 @@ fieldset {
     transform: translateY(16px);
     opacity: 0;
   }
+}
+
+/* Beranda: 14-day calendar of games and training. */
+.mcal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s1);
+}
+.mcal-cell,
+.mcal-inner {
+  width: 100%;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1px;
+  padding: var(--s2) 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: var(--ink);
+}
+.mcal-cell {
+  border: 1px solid transparent;
+  background: var(--surface);
+}
+button.mcal-cell {
+  cursor: pointer;
+  border-color: var(--line-soft);
+}
+button.mcal-cell:hover {
+  border-color: var(--ink);
+}
+.mcal-cell[data-empty="true"] {
+  background: transparent;
+  color: var(--ink-2);
+}
+.mcal-cell[data-today="true"] {
+  border: 2px solid var(--ink);
+}
+.mcal-wd,
+.mcal-month {
+  font-size: 0.7rem;
+  color: var(--ink-2);
+  line-height: 1.2;
+  min-height: 1.2em;
+}
+.mcal-day {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.mcal-marks {
+  display: flex;
+  gap: 3px;
+  min-height: 8px;
+  margin-top: 2px;
+}
+.mcal-mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.mcal-mark-game {
+  background: var(--ink);
+}
+.mcal-mark-training {
+  background: var(--ball);
+  box-shadow: inset 0 0 0 1.5px var(--court-text);
+}
+.mcal-legend {
+  display: flex;
+  gap: var(--s4);
+}
+.mcal-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+/* Beranda: skill progress dashboard. */
+.skill-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.skill-bars li {
+  display: grid;
+  grid-template-columns: minmax(84px, 7.5rem) 1fr 1.5rem 2.2rem;
+  align-items: center;
+  gap: var(--s3);
+}
+.skill-bars li[data-weakest="true"] .skill-name {
+  font-weight: 700;
+}
+.skill-score {
+  font-weight: 700;
+  text-align: right;
+}
+.skill-delta[data-dir="up"] {
+  color: var(--court-text);
+  font-weight: 700;
+}
+.skill-delta[data-dir="down"] {
+  color: var(--danger);
+  font-weight: 700;
+}
+.skill-delta[data-dir="same"] {
+  color: var(--ink-2);
+}
+.skill-next {
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--tint-accent);
+}
+.skill-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s5);
+}
+.skill-stat-num {
+  font-size: 2.2rem;
+}
+
+/* Date picker: month, arrows, a scrolling row of day pills; the chosen day is outlined. */
+.date-strip {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+.date-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+.date-strip-month {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.date-strip-arrows {
+  display: flex;
+  gap: var(--s1);
+}
+.date-strip-arrows .icon-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+}
+.date-strip-days {
+  display: flex;
+  gap: var(--s2);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 3px;
+}
+.date-strip-days::-webkit-scrollbar {
+  display: none;
+}
+.date-pill {
+  flex: none;
+  scroll-snap-align: start;
+  width: 52px;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  border: 1.5px solid var(--line-soft);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.date-pill:hover {
+  border-color: var(--ink-2);
+}
+.date-pill[aria-pressed="true"] {
+  border: 3px solid var(--ink);
+}
+.date-pill-wd {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.date-pill-day {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* A full slot: struck through and faded, with a quiet waitlist button. */
+.slot.slot-full {
+  cursor: default;
+  background: transparent;
+  border-style: dashed;
+}
+.slot.slot-full .slot-time {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.slot.slot-full .btn {
+  margin-top: var(--s1);
+  min-height: 36px;
+}
+
+/* Venue rating */
+.venue-rating {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+.venue-rating-star {
+  fill: var(--ball);
+  stroke: var(--court-text);
+  stroke-width: 1.5;
+}
+.star-row {
+  display: flex;
+  gap: var(--s1);
+}
+.star-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.star-pick svg {
+  stroke-width: 1.6;
+}
+.star-pick[data-on="true"] svg {
+  fill: var(--ball);
+  stroke: var(--court-text);
+}
+.star-pick:has(input:focus-visible) {
+  outline: 3px solid var(--focus, var(--ink));
+  outline-offset: 2px;
+}
+
+/* Competitions: your team's row stands out by weight and a tint, not colour alone. */
+.standings tr[data-mine="true"] {
+  background: var(--tint-accent);
+}
+.standings tr[data-mine="true"] th,
+.standings tr[data-mine="true"] td {
+  font-weight: 700;
+}
+
+/* Clinic pass panel and reschedule block */
+.passes {
+  padding: var(--s4);
+}
+.reschedule {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Small forms laid out in columns where there is room. */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--s4);
+}
+
+.earnings-table td:first-child {
+  min-width: 10rem;
+}
+.earnings-table td,
+.earnings-table th {
+  white-space: nowrap;
+}
+.earnings-table td:first-child span {
+  white-space: normal;
+}
+
+/* Full calendar under the date strip: two Monday-first months in a dialog. */
+.date-strip-all {
+  justify-self: start;
+}
+.month-grids {
+  display: grid;
+  gap: var(--s5);
+}
+.month-grid {
+  display: grid;
+  gap: var(--s2);
+}
+.month-grid-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s1);
+}
+.month-grid-wd {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding-bottom: var(--s1);
+}
+.month-day {
+  min-height: 44px;
+  border: 1.5px solid transparent;
+  border-radius: var(--pill);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.month-day:hover:not(:disabled) {
+  border-color: var(--line-soft);
+  background: var(--surface);
+}
+.month-day[aria-pressed="true"] {
+  border: 3px solid var(--ink);
+  background: var(--surface);
+}
+.month-day:disabled {
+  color: var(--ink-2);
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Match history: one card per match, scoreboard style. */
+.match-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+@media (min-width: 900px) {
+  .match-log {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+}
+.match-card {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}
+.match-card-head,
+.match-card-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+.match-card-head {
+  justify-content: space-between;
+}
+.match-card-action {
+  margin-left: auto;
+}
+.scoreboard {
+  display: grid;
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: var(--s1) var(--s3);
+}
+.scoreboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  color: var(--ink-2);
+}
+.scoreboard-row + .scoreboard-row {
+  border-top: 1px solid var(--line-soft);
+}
+.scoreboard-row[data-won] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.scoreboard-names {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.scoreboard-you {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: var(--pill);
+  background: var(--tint-accent);
+  color: var(--court-text);
+}
+.scoreboard-sets {
+  display: flex;
+  gap: var(--s1);
+}
+.scoreboard-sets > span {
+  width: 1.6em;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+.scoreboard-sets > span[data-set-won] {
+  font-weight: 800;
+  color: var(--ink);
+}
+.match-delta {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.match-delta[data-dir="up"] {
+  color: var(--court-text);
+}
+.match-delta[data-dir="down"] {
+  color: var(--ink-2);
 }

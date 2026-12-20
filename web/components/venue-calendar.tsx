@@ -16,16 +16,17 @@ import {
   type Reservation,
   type ReservationKind,
 } from "@/lib/data";
-import { formatDay, formatTime, formatTzName } from "@/lib/format";
+import { formatTime, formatTzName } from "@/lib/format";
 import { useCreatedClinics } from "@/lib/store";
 import { Dialog } from "./dialog";
+import { DateStrip } from "./date-strip";
 
 const KINDS: ReservationKind[] = ["booking", "lesson", "program", "competition", "block"];
 
 /** VN-2: every court on one calendar; block slots and take walk-ins. VN-9: switch venues. */
 export function VenueCalendar() {
   const { t, locale } = useI18n();
-  const days = nextDays(7);
+  const days = nextDays(14);
   const [venueId, setVenueId] = useState(OWNED_VENUE_IDS[0]);
   const [date, setDate] = useState(days[0]);
   const [added, setAdded] = useState<Reservation[]>([]);
@@ -75,13 +76,7 @@ export function VenueCalendar() {
             ))}
           </select>
         </div>
-        <div className="chips" role="group" aria-label={t("book.date")}>
-          {days.map((d) => (
-            <button key={d} type="button" className="chip chip-day" aria-pressed={d === date} onClick={() => setDate(d)}>
-              {formatDay(`${d}T05:00:00Z`, venue.timezone, locale)}
-            </button>
-          ))}
-        </div>
+        <DateStrip days={days} value={date} onChange={setDate} label={t("book.date")} timeZone={venue.timezone} />
       </div>
 
       <div className="legend" aria-label={t("calendar.legend")}>
