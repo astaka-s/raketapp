@@ -1,11 +1,14 @@
 /**
- * A small hand-drawn set with square caps and a heavy stroke to match the
- * condensed type. Each glyph is a literal of its screen: a court, a racket,
- * four players, a rising line, a calendar.
+ * One hand-drawn set on a 24px grid: 1.8 stroke, round caps and joins.
+ * Each glyph is a literal of its screen: a house, a padel court from above,
+ * two players, a racket and ball, a mortarboard, a calendar.
  */
 import type { SVGProps } from "react";
 
 export type IconName =
+  | "home"
+  | "academy"
+  | "more"
   | "court"
   | "racket"
   | "players"
@@ -26,39 +29,41 @@ export type IconName =
   | "arrowLeft"
   | "arrowRight"
   | "star"
-  | "trophy";
+  | "trophy"
+  | "plus";
 
 const paths: Record<IconName, React.ReactNode> = {
+  plus: <path d="M12 5v14M5 12h14" />,
   court: (
     <>
-      <rect x="3" y="4" width="18" height="16" />
-      <path d="M3 12h18M12 7v10M7 7v10M17 7v10" />
+      <rect x="5" y="2.5" width="14" height="19" rx="2" />
+      <path d="M5 12h14M5 7.25h14M5 16.75h14M12 7.25v9.5" />
     </>
   ),
   racket: (
     <>
-      <path d="M8 2h8a3 3 0 0 1 3 3v6a7 7 0 0 1-7 7 7 7 0 0 1-7-7V5a3 3 0 0 1 3-3Z" />
-      <path d="M12 18v4M10 7h.01M14 7h.01M10 11h.01M14 11h.01" />
+      <path d="M11 2.5c3.6 0 6 2.6 6 6.1 0 3.6-2.6 6.2-6 6.2s-6-2.6-6-6.2c0-3.5 2.4-6.1 6-6.1Z" />
+      <path d="M9.6 14.6v2.4h2.8v-2.4M11 17v4.5M9 6.6h.01M13 6.6h.01M11 9h.01M9 11.4h.01M13 11.4h.01" />
+      <circle cx="18.5" cy="18.5" r="2.3" />
     </>
   ),
   players: (
     <>
-      <circle cx="8" cy="7" r="3" />
-      <circle cx="16" cy="7" r="3" />
-      <path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M12 20c0-3.5 1.8-6 4-6s6 2.5 6 6" />
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 19.5c.6-3.3 3-5.3 6-5.3s5.4 2 6 5.3M15.5 4.9a3.2 3.2 0 0 1 0 6.2M17.6 14.6c1.9.7 3 2.4 3.4 4.9" />
     </>
   ),
   progress: <path d="M3 20h18M4 16l5-5 4 3 7-8M15 6h5v5" />,
   calendar: (
     <>
-      <rect x="3" y="5" width="18" height="16" />
-      <path d="M3 10h18M8 3v4M16 3v4M7 14h3v3H7z" />
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" />
     </>
   ),
   class: (
     <>
-      <path d="M3 6h18v11H3z" />
-      <path d="M8 21h8M12 17v4M7 10h6M7 13h9" />
+      <rect x="3" y="4" width="18" height="12" rx="1.5" />
+      <path d="M8 20.5h8M12 16v4.5M7 8.5h6M7 11.5h9" />
     </>
   ),
   whistle: (
@@ -68,6 +73,20 @@ const paths: Record<IconName, React.ReactNode> = {
     </>
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  home: <path d="M4 10.4 12 4l8 6.4V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19Z" />,
+  academy: (
+    <>
+      <path d="M2.5 9 12 4.5 21.5 9 12 13.5Z" />
+      <path d="M6.5 11.2v4.3c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.3M21.5 9v5" />
+    </>
+  ),
+  more: (
+    <g fill="currentColor" stroke="none">
+      <circle cx="5.5" cy="12" r="1.7" />
+      <circle cx="12" cy="12" r="1.7" />
+      <circle cx="18.5" cy="12" r="1.7" />
+    </g>
+  ),
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
   star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" />,
@@ -133,9 +152,9 @@ export function Icon({ name, ...rest }: { name: IconName } & SVGProps<SVGSVGElem
       height="22"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
       {...rest}

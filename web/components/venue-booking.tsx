@@ -129,12 +129,11 @@ export function VenueBooking({ venue }: { venue: Venue }) {
             label={t("book.date")}
             timeZone={venue.timezone}
           />
-          <div className="chips" role="group" aria-label={t("book.duration")}>
+          <div className="segmented segmented-full" role="group" aria-label={t("book.duration")}>
             {DURATIONS.map((d) => (
               <button
                 key={d}
                 type="button"
-                className="chip"
                 aria-pressed={d === minutes}
                 onClick={() => changeFilter(() => setMinutes(d))}
               >
@@ -307,11 +306,11 @@ export function VenueBooking({ venue }: { venue: Venue }) {
 
                 <fieldset className="stack-sm">
                   <legend>{t("book.whoPays")}</legend>
-                  <div className="chips" role="radiogroup" aria-label={t("book.whoPays")}>
-                    <button type="button" role="radio" className="chip" aria-checked={!split} onClick={() => setSplit(false)}>
+                  <div className="segmented segmented-full" role="radiogroup" aria-label={t("book.whoPays")}>
+                    <button type="button" role="radio" aria-checked={!split} onClick={() => setSplit(false)}>
                       {t("book.payFull")}
                     </button>
-                    <button type="button" role="radio" className="chip" aria-checked={split} onClick={() => setSplit(true)}>
+                    <button type="button" role="radio" aria-checked={split} onClick={() => setSplit(true)}>
                       {t("book.paySplit", { n: policy.splitPlayers })}
                     </button>
                   </div>

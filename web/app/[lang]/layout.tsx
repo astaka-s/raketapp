@@ -5,6 +5,7 @@ import { I18nProvider } from "@/i18n/client";
 import { isLocale, locales } from "@/i18n/config";
 import { makeT } from "@/i18n/translate";
 import { AppHeader, RoleNav } from "@/components/shell";
+import { StartWizard } from "@/components/start-wizard";
 import "../globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -47,6 +48,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <AppHeader />
           <RoleNav />
           <main id="main">{children}</main>
+          <StartWizard />
         </I18nProvider>
       </body>
     </html>

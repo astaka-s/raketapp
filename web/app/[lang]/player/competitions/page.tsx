@@ -1,4 +1,5 @@
 import { getI18n } from "@/i18n/server";
+import { CompetitionHub } from "@/components/competition-manager";
 import { ME, courtById, playerById, venueById } from "@/lib/data";
 import { WIN_POINTS, competitions, standings } from "@/lib/features";
 import { formatDay, formatTime } from "@/lib/format";
@@ -20,6 +21,7 @@ export default async function CompetitionsPage({ params }: PageProps<"/[lang]/pl
           <p className="muted">{t("competitions.intro")}</p>
         </div>
       </div>
+      <CompetitionHub role="player" />
       {competitions.map((c) => {
         const venue = venueById(c.venueId)!;
         const team = (id: string) => c.teams.find((x) => x.id === id)!;

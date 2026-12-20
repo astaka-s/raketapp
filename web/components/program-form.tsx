@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
-import { LEVELS, coachById, coaches, venues, type LevelId, type Program } from "@/lib/data";
+import { LEVELS, OWNED_VENUE_IDS, coachById, coaches, venues, type Host, type LevelId, type Program } from "@/lib/data";
 import { formatIdr } from "@/lib/format";
 import { pickRoutineCourt } from "@/lib/rules";
 import { addProgram } from "@/lib/store";
+import { ListingFields, commitPhotos, emptyListing, hostFor, listingInfo, useListingValidation, type ListingErrors } from "./listing-fields";
 import { weekdayName } from "./program-list";
 
 type Errors = Partial<Record<"name" | "coach" | "term" | "sessions" | "capacity" | "fee" | "court", string>>;
@@ -16,14 +17,21 @@ type Errors = Partial<Record<"name" | "coach" | "term" | "sessions" | "capacity"
  * capacity and fee. Academy admins pick the coach; a coach creating their own class
  * passes `fixedCoachId`.
  */
-export function ProgramForm({ fixedCoachId }: { fixedCoachId?: string }) {
+export function ProgramForm({ fixedCoachId, hostRole = fixedCoachId ? "coach" : "academy" }: { fixedCoachId?: string; hostRole?: Host["role"] }) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const [name, setName] = useState("");
   const [level, setLevel] = useState<LevelId>("silver");
   const [ageGroup, setAgeGroup] = useState<"adult" | "junior">("adult");
   const fixedCoach = fixedCoachId ? coachById(fixedCoachId) : undefined;
-  const venueChoices = fixedCoach ? venues.filter((v) => fixedCoach.venueIds.includes(v.id)) : venues;
+  const venueChoices = fixedCoach
+    ? venues.filter((v) => fixedCoach.venueIds.includes(v.id))
+    : hostRole === "venue"
+      ? venues.filter((v) => OWNED_VENUE_IDS.includes(v.id))
+      : venues;
+  const [listing, setListing] = useState(emptyListing());
+  const [listingErrors, setListingErrors] = useState<ListingErrors>({});
+  const validateListing = useListingValidation();
   const [venueId, setVenueId] = useState(venueChoices[0].id);
   const [coachId, setCoachId] = useState(fixedCoachId ?? "");
   const [weekday, setWeekday] = useState(2);
@@ -59,6 +67,12 @@ export function ProgramForm({ fixedCoachId }: { fixedCoachId?: string }) {
     const courtId = pickRoutineCourt(venueId, weekday, startHour, minutes, termStart);
     if (!courtId && !next.term) next.court = t("newProgram.errors.court");
     setErrors(next);
+    const le = validateListing(listing, false);
+    setListingErrors(le);
+    if (Object.keys(le).length && !Object.keys(next).length) {
+      document.getElementById(`p-listing-${Object.keys(le)[0] === "description" ? "desc" : Object.keys(le)[0]}`)?.focus();
+      return;
+    }
     if (Object.keys(next).length) {
       document.getElementById(`f-${Object.keys(next)[0]}`)?.focus();
       return;
@@ -81,9 +95,13 @@ export function ProgramForm({ fixedCoachId }: { fixedCoachId?: string }) {
       enrolled: 0,
       waitlist: 0,
       fee: feeNum,
+      ...listingInfo({ ...listing, title: "" }, hostFor(hostRole)),
     };
     addProgram(program);
-    router.push(fixedCoachId ? `/${locale}/coach/classes?created=${id}` : `/${locale}/academy?created=${id}`);
+    commitPhotos("program", id, listing);
+    router.push(
+      hostRole === "coach" ? `/${locale}/coach/classes?created=${id}` : hostRole === "venue" ? `/${locale}/venue/host?created=${id}` : `/${locale}/academy?created=${id}`,
+    );
   };
 
   const err = (key: keyof Errors) =>
@@ -237,6 +255,8 @@ export function ProgramForm({ fixedCoachId }: { fixedCoachId?: string }) {
           </div>
         </div>
       </section>
+
+      <ListingFields value={listing} onChange={setListing} errors={listingErrors} idPrefix="p-listing" showTitle={false} />
 
       <div>
         <button type="submit" className="btn btn-primary">

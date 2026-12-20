@@ -33,10 +33,18 @@ export function PassPanel() {
       ) : (
         <>
           <p className="small muted">{t("passes.intro", { cap: formatIdr(PASS_SESSION_CAP, locale) })}</p>
-          <div className="btn-row">
+          <div className="pass-options">
             {PASS_PRODUCTS.map((p) => (
-              <button key={p.id} type="button" className="btn btn-secondary btn-small" onClick={() => setBuying(p)}>
-                {t("passes.product", { n: p.sessions, price: formatIdr(p.price, locale) })}
+              <button
+                key={p.id}
+                type="button"
+                className="pass-option"
+                aria-label={t("passes.product", { n: p.sessions, price: formatIdr(p.price, locale) })}
+                onClick={() => setBuying(p)}
+              >
+                <span className="pass-option-n">{t("passes.sessionsN", { n: p.sessions })}</span>
+                <span className="num">{formatIdr(p.price, locale)}</span>
+                <span className="small muted">{t("passes.eachSession", { price: formatIdr(Math.floor(p.price / p.sessions), locale) })}</span>
               </button>
             ))}
           </div>

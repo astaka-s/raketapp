@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
+import { FilterBar, FilterLinkChip, FilterReset, FilterSelect } from "./filters";
+import { ListingDetails, ListingSummary, TermsConsent } from "./listing-fields";
+import { PhotoCover } from "./entity-photos";
 import {
   LEVELS,
   TODAY,
@@ -85,38 +88,45 @@ export function ProgramList({ myLevel }: { myLevel: LevelId }) {
 
   return (
     <div className="stack-lg">
-      {coachName ? (
-        <p className="row">
-          <span className="tag tag-solid">{t("playerAcademy.coachFilter", { coach: coachName })}</span>
-          <Link href={`/${locale}/player/academy/classes`} className="small">
-            {t("playerAcademy.allCoaches")}
-          </Link>
-        </p>
-      ) : null}
-      <div className="row" style={{ gap: "var(--s5)", alignItems: "flex-start" }}>
-        <fieldset className="stack-sm">
-          <legend>{t("programs.level")}</legend>
-          <div className="chips">
-            {(["all", ...LEVELS.map((l) => l.id)] as const).map((l) => (
-              <button key={l} type="button" className="chip" aria-pressed={level === l} onClick={() => setLevel(l)}>
-                {l === "all" ? t("programs.allLevels") : t(`levels.${l}`)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="stack-sm">
-          <legend>{t("programs.age")}</legend>
-          <div className="chips">
-            {(["all", "adult", "junior"] as const).map((a) => (
-              <button key={a} type="button" className="chip" aria-pressed={age === a} onClick={() => setAge(a)}>
-                {t(`programs.ages.${a}`)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      </div>
-
-      <AreaNote />
+      <FilterBar
+        label={t("filters.label")}
+        foot={
+          <>
+            {t(list.length === 1 ? "filters.countClassesOne" : "filters.countClasses", { n: list.length })} <AreaNote inline />
+          </>
+        }
+      >
+        {coachName ? (
+          <FilterLinkChip
+            href={`/${locale}/player/academy/classes`}
+            label={coachName}
+            removeLabel={t("filters.removeCoach", { coach: coachName })}
+          />
+        ) : null}
+        <FilterSelect
+          id="pl-level"
+          label={t("programs.level")}
+          value={level}
+          defaultValue="all"
+          onChange={setLevel}
+          options={[{ value: "all" as const, label: t("filters.all") }, ...LEVELS.map((l) => ({ value: l.id, label: t(`levels.${l.id}`) }))]}
+        />
+        <FilterSelect
+          id="pl-age"
+          label={t("programs.age")}
+          value={age}
+          defaultValue="all"
+          onChange={setAge}
+          options={(["all", "adult", "junior"] as const).map((a) => ({ value: a, label: a === "all" ? t("filters.all") : t(`programs.ages.${a}`) }))}
+        />
+        <FilterReset
+          active={level !== "all" || age !== "all"}
+          onReset={() => {
+            setLevel("all");
+            setAge("all");
+          }}
+        />
+      </FilterBar>
       {list.length === 0 ? (
         nearIds.length === 0 ? (
           <EmptyState
@@ -157,10 +167,12 @@ export function ProgramList({ myLevel }: { myLevel: LevelId }) {
             return (
               <li key={p.id} className="split" style={{ gap: "var(--s4)" }}>
                 <div className="stack-sm">
+                  <PhotoCover kind="program" refId={p.id} alt={p.name} />
                   <p className="label muted">
                     {t(`levels.${p.level}`)} · {t(`programs.ages.${p.ageGroup}`)}
                   </p>
                   <h3 className="h2">{p.name}</h3>
+                  <ListingSummary info={p} venueId={p.venueId} />
                   <p>
                     {p.schedule
                       .map((s) => `${weekdayName(s.weekday, locale)} ${String(s.startHour).padStart(2, "0")}.00, ${t("common.minutes", { n: s.minutes })}`)
@@ -224,6 +236,7 @@ function EnrolBody({ program: p, paying, onConfirm }: { program: Program; paying
   const started = p.termStart <= TODAY;
   const due = started ? proRataFee(p.fee, p.totalSessions, p.sessionsHeld) : p.fee;
   const [method, setMethod] = useState<(typeof PAY_METHODS)[number]>("qris");
+  const [agreed, setAgreed] = useState(false);
 
   if (full) {
     return (
@@ -238,6 +251,7 @@ function EnrolBody({ program: p, paying, onConfirm }: { program: Program; paying
 
   return (
     <div className="stack">
+      <ListingDetails info={p} kind="program" refId={p.id} alt={p.name} />
       <dl className="kv">
         <dt>{t("programs.termFee")}</dt>
         <dd>{formatIdr(p.fee, locale)}</dd>
@@ -263,7 +277,8 @@ function EnrolBody({ program: p, paying, onConfirm }: { program: Program; paying
           ))}
         </select>
       </div>
-      <button type="button" className="btn btn-primary" onClick={onConfirm} disabled={paying}>
+      <TermsConsent terms={p.terms} checked={agreed} onChange={setAgreed} id={`agree-${p.id}`} />
+      <button type="button" className="btn btn-primary" onClick={onConfirm} disabled={paying || (Boolean(p.terms) && !agreed)}>
         {paying ? t("book.paying") : t("book.payAmount", { amount: formatIdr(due, locale) })}
       </button>
     </div>

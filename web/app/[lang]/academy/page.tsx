@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { getI18n } from "@/i18n/server";
+import { PhotoManager } from "@/components/entity-photos";
+import { ACADEMY_ID } from "@/lib/data";
 import { AcademyPrograms } from "@/components/academy-programs";
 import { LoadingLine } from "@/components/states";
 
@@ -21,6 +23,15 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/academy
       <Suspense fallback={<LoadingLine text={t("states.loadingPage")} />}>
         <AcademyPrograms />
       </Suspense>
+      <section className="panel stack" aria-labelledby="academy-photos-heading" style={{ marginTop: "var(--s6)" }}>
+        <div className="stack-sm">
+          <h2 id="academy-photos-heading" className="h2">
+            {t("photos.academyHeading")}
+          </h2>
+          <p className="small muted">{t("photos.academyIntro")}</p>
+        </div>
+        <PhotoManager kind="academy" refId={ACADEMY_ID} label={t("photos.academyHeading")} />
+      </section>
     </div>
   );
 }

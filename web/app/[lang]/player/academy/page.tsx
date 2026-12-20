@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getI18n } from "@/i18n/server";
-import { ME, coachById, myRecord, playerById } from "@/lib/data";
+import { PhotoGallery } from "@/components/entity-photos";
+import { ACADEMY_ID, ME, coachById, myRecord, playerById } from "@/lib/data";
 import { formatDay, formatPercent, formatRating } from "@/lib/format";
 import { nextLevel } from "@/lib/rules";
 import { AcademyTabs } from "@/components/academy-tabs";
@@ -30,6 +31,7 @@ export default async function AcademyHome({ params }: PageProps<"/[lang]/player/
           <p className="muted">{t("playerAcademy.intro")}</p>
         </div>
       </div>
+      <PhotoGallery kind="academy" refId={ACADEMY_ID} label={t("photos.academyHeading")} />
       <AcademyTabs current="overview" locale={locale} t={t} />
 
       <div className="split">

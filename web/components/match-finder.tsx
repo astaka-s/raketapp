@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useMyArea } from "@/lib/store";
-import { AreaNote } from "./area-note";
 import { useI18n } from "@/i18n/client";
 import {
   ME,
@@ -21,6 +20,9 @@ import { addScheduleItem, bookingCode } from "@/lib/store";
 import { EmptyState, LoadingLine } from "./states";
 import { PlayerAvatar } from "./profile-photo";
 import { DateStrip } from "./date-strip";
+import { PhotoCover } from "./entity-photos";
+import { PersonLink } from "./social";
+import { HostedByOthers } from "./host-mabar";
 
 const WINDOWS: TimeWindow[] = ["morning", "afternoon", "evening"];
 
@@ -76,7 +78,7 @@ export function AutoMatch() {
   };
 
   return (
-    <section className="stack-lg" aria-labelledby="auto-heading">
+    <section className="panel stack-lg" aria-labelledby="auto-heading">
       <div className="stack-sm">
         <h2 id="auto-heading" className="h2">
           {t("match.autoTitle")}
@@ -102,7 +104,6 @@ export function AutoMatch() {
                   </button>
                 ))}
               </div>
-              <AreaNote />
             </>
           )}
           {formError ? (
@@ -117,10 +118,11 @@ export function AutoMatch() {
         </fieldset>
         <fieldset className="stack-sm">
           <legend>{t("match.window")}</legend>
-          <div className="chips">
+          <div className="segmented segmented-full">
             {WINDOWS.map((w) => (
-              <button key={w} type="button" className="chip" aria-pressed={w === timeWindow} onClick={() => setTimeWindow(w)}>
-                {t(`match.windows.${w}`)}
+              <button key={w} type="button" aria-pressed={w === timeWindow} aria-label={t(`match.windows.${w}`)} onClick={() => setTimeWindow(w)}>
+                {t(`match.windowName.${w}`)}
+                <span className="seg-sub">{t(`match.windowHours.${w}`)}</span>
               </button>
             ))}
           </div>
@@ -233,7 +235,7 @@ export function OpenMatchList() {
   const list = openMatches.filter((m) => nearIds.includes(m.venueId) && (showAll || inRange(m)));
 
   return (
-    <section className="stack" aria-labelledby="open-heading">
+    <section className="panel stack" aria-labelledby="open-heading">
       <div className="row-between">
         <h2 id="open-heading" className="h2">
           {t("match.openTitle")}
@@ -243,7 +245,7 @@ export function OpenMatchList() {
           {t("match.showOutside")}
         </label>
       </div>
-      <AreaNote />
+      <HostedByOthers />
       {nearIds.length === 0 ? (
         <EmptyState
           title={t("account.noAreaTitle")}
@@ -274,6 +276,7 @@ export function OpenMatchList() {
             const isRequested = requested.includes(m.id);
             return (
               <li key={m.id} className="stack-sm">
+                <PhotoCover kind="mabar" refId={m.id} alt={`${t("nav.player.match")} ${v.name}`} />
                 <div className="row-between">
                   <div>
                     <p className="label muted">
@@ -283,7 +286,12 @@ export function OpenMatchList() {
                       {formatDay(m.start, v.timezone, locale)}, {formatTime(m.start, v.timezone, locale)} · {v.name}
                     </p>
                     <p className="muted small">
-                      {m.playerIds.map((id) => `${playerById(id)?.name} ${formatRating(playerById(id)!.rating, locale)}`).join(", ")}
+                      {m.playerIds.map((id, i) => (
+                        <span key={id}>
+                          {i ? ", " : ""}
+                          <PersonLink id={id} /> {formatRating(playerById(id)!.rating, locale)}
+                        </span>
+                      ))}
                     </p>
                   </div>
                   <div className="stack-sm" style={{ textAlign: "right" }}>

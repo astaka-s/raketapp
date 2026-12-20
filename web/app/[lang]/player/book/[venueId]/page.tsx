@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getI18n } from "@/i18n/server";
+import { VenuePhotos } from "@/components/entity-photos";
+import { VenueLocationSection } from "@/components/venue-map";
 import { locales } from "@/i18n/config";
 import { venueById, venues } from "@/lib/data";
 import { formatTzName } from "@/lib/format";
@@ -42,6 +44,8 @@ export default async function VenuePage({ params }: PageProps<"/[lang]/player/bo
           </p>
         </div>
       </div>
+      <VenuePhotos venueId={venue.id} />
+      <VenueLocationSection venueId={venue.id} />
       <Suspense fallback={<LoadingLine text={t("book.loadingSlots")} />}>
         <VenueBooking venue={venue} />
       </Suspense>

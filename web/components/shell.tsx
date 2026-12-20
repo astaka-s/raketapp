@@ -18,12 +18,13 @@ interface NavItem {
 
 const NAV: Record<Role, NavItem[]> = {
   player: [
-    { key: "home", path: "", icon: "court" },
-    { key: "book", path: "/book", icon: "racket" },
+    { key: "home", path: "", icon: "home" },
+    { key: "book", path: "/book", icon: "court" },
     { key: "match", path: "/match", icon: "players" },
-    { key: "academy", path: "/academy", icon: "class" },
+    { key: "academy", path: "/academy", icon: "academy" },
     { key: "progress", path: "/progress", icon: "progress" },
     { key: "competitions", path: "/competitions", icon: "trophy" },
+    { key: "people", path: "/people", icon: "user" },
     { key: "schedule", path: "/schedule", icon: "calendar" },
     { key: "account", path: "/account", icon: "user" },
 
@@ -33,17 +34,23 @@ const NAV: Record<Role, NavItem[]> = {
     { key: "clinics", path: "/clinics", icon: "players" },
     { key: "classes", path: "/classes", icon: "class" },
     { key: "availability", path: "/availability", icon: "clock" },
+    { key: "competitions", path: "/competitions", icon: "trophy" },
+    { key: "host", path: "/host", icon: "players" },
     { key: "earnings", path: "/earnings", icon: "money" },
   ],
   academy: [
-    { key: "programs", path: "", icon: "class" },
+    { key: "programs", path: "", icon: "academy" },
     { key: "scheduling", path: "/scheduling", icon: "calendar" },
+    { key: "host", path: "/host", icon: "players" },
     { key: "newProgram", path: "/programs/new", icon: "progress" },
   ],
   venue: [
     { key: "calendar", path: "", icon: "calendar" },
+    { key: "venues", path: "/venues", icon: "court" },
+    { key: "host", path: "/host", icon: "players" },
     { key: "roster", path: "/coaches", icon: "whistle" },
     { key: "payouts", path: "/payouts", icon: "money" },
+    { key: "photos", path: "/photos", icon: "image" },
     { key: "paymentRules", path: "/settings", icon: "rules" },
   ],
 };
@@ -181,7 +188,7 @@ export function RoleNav() {
             aria-haspopup="dialog"
             data-current={items.slice(4).some((i) => isCurrent(pathname, `${base}${i.path}`, false))}
           >
-            <Icon name="menu" />
+            <Icon name="more" />
             {t("shell.more")}
           </button>
         ) : null}

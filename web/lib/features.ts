@@ -11,13 +11,14 @@ import {
   venueById,
   type Clinic,
   type LevelId,
+  type ListingInfo,
 } from "./data";
 import { PLATFORM_POLICY, type CancellationTier } from "./policy";
 import { clinicPrice, courtPrice, shareBp, splitEvenly, matchWinner, type SetScore } from "./rules";
 
 /* ---------- Sparring: a pair posts a booked court, another pair takes the challenge ---------- */
 
-export interface SparringPost {
+export interface SparringPost extends ListingInfo {
   id: string;
   venueId: string;
   courtId: string;
@@ -30,9 +31,35 @@ export interface SparringPost {
 
 export const sparringPosts: SparringPost[] = [
   { id: "sp-1", venueId: "b", courtId: "b1", start: "2026-12-24T12:00:00Z", end: "2026-12-24T13:30:00Z", team: ["adit", "yoga"] },
-  { id: "sp-2", venueId: "a", courtId: "a2", start: "2026-12-26T01:00:00Z", end: "2026-12-26T02:30:00Z", team: ["nadia", "bayu"] },
+  {
+    id: "sp-2",
+    venueId: "a",
+    courtId: "a2",
+    start: "2026-12-26T01:00:00Z",
+    end: "2026-12-26T02:30:00Z",
+    team: ["nadia", "bayu"],
+    title: "Sparring Sabtu pagi, main 2 set",
+    description: "Cari pasangan level 2,5 ke atas. Main 2 set, kalau imbang lanjut tie-break.",
+    details: { rackets: "bring", balls: "provided", rain: "reschedule", arriveMinutes: 15, bring: "Sepatu padel dan air minum" },
+  },
   { id: "sp-3", venueId: "a", courtId: "a1", start: "2026-12-28T12:00:00Z", end: "2026-12-28T13:30:00Z", team: ["gilang", "putri"] },
-  { id: "sp-4", venueId: "c", courtId: "c1", start: "2026-12-27T01:00:00Z", end: "2026-12-27T02:30:00Z", team: ["intan", "tara"] },
+  {
+    id: "sp-4",
+    venueId: "c",
+    courtId: "c1",
+    start: "2026-12-27T01:00:00Z",
+    end: "2026-12-27T02:30:00Z",
+    team: ["intan", "tara"],
+    description: "Main santai tapi serius. Bola baru dari kami.",
+    details: {
+      rackets: "rent",
+      balls: "provided",
+      rain: "credit",
+      rainNote: "Kalau hujan di tengah main, sisa waktu jadi saldo dan dibagi rata.",
+      parking: "Parkir mobil di depan venue, motor di samping gedung.",
+      arriveMinutes: 10,
+    },
+  },
 ];
 
 /** Team rating in hundredths: the average of both players, as RT-2 uses for teams. */

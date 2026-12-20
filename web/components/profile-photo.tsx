@@ -21,8 +21,14 @@ const MAX_DIM = 1280;
 const JPEG_QUALITY = 0.85;
 const PHONE_QUERY = "(max-width: 719px)";
 
-function canvasToJpeg(source: CanvasImageSource, width: number, height: number): string {
-  const scale = Math.min(1, MAX_DIM / Math.max(width, height));
+function canvasToJpeg(
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+  maxDim = MAX_DIM,
+  quality = JPEG_QUALITY,
+): string {
+  const scale = Math.min(1, maxDim / Math.max(width, height));
   const w = Math.max(1, Math.round(width * scale));
   const h = Math.max(1, Math.round(height * scale));
   const canvas = document.createElement("canvas");
@@ -31,10 +37,11 @@ function canvasToJpeg(source: CanvasImageSource, width: number, height: number):
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas_unavailable");
   ctx.drawImage(source, 0, 0, w, h);
-  return canvas.toDataURL("image/jpeg", JPEG_QUALITY);
+  return canvas.toDataURL("image/jpeg", quality);
 }
 
-function readImageFile(file: File): Promise<string> {
+/** Decodes an image file and re-encodes it as a JPEG no larger than `maxDim` on its long side. */
+export function readImageFile(file: File, maxDim = MAX_DIM, quality = JPEG_QUALITY): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("read_failed"));
@@ -43,7 +50,7 @@ function readImageFile(file: File): Promise<string> {
       img.onerror = () => reject(new Error("decode_failed"));
       img.onload = () => {
         try {
-          resolve(canvasToJpeg(img, img.naturalWidth, img.naturalHeight));
+          resolve(canvasToJpeg(img, img.naturalWidth, img.naturalHeight, maxDim, quality));
         } catch {
           reject(new Error("encode_failed"));
         }

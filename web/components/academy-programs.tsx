@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
+import { PhotoButton } from "./entity-photos";
 import { LEVELS, TODAY, coachById, programs, venueById, type LevelId } from "@/lib/data";
 import { formatDay, formatIdr, formatPercent } from "@/lib/format";
 import { useAddedPrograms } from "@/lib/store";
@@ -114,6 +115,9 @@ export function AcademyPrograms() {
                         {p.name}
                         <span className="small muted" style={{ display: "block", fontWeight: 400 }}>
                           {t(`levels.${p.level}`)} · {t(`programs.ages.${p.ageGroup}`)} · {p.coachIds.map((c) => coachById(c)?.name).join(", ")}
+                        </span>
+                        <span style={{ display: "block", marginTop: "var(--s1)", fontWeight: 400 }}>
+                          <PhotoButton kind="program" refId={p.id} label={p.name} />
                         </span>
                       </th>
                       <td>

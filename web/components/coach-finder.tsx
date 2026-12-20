@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
+import { FilterBar, FilterReset, FilterSelect } from "./filters";
+import { PersonLink } from "./social";
 import { PROTOTYPE_NOW, SKILLS, coaches, programs, venueById, venues, type Skill } from "@/lib/data";
 import { useAddedPrograms, useClinics, useMyArea } from "@/lib/store";
 import { AreaNote } from "./area-note";
@@ -26,32 +28,38 @@ export function CoachFinder() {
 
   return (
     <div className="stack">
-      <div className="row" style={{ alignItems: "flex-end", gap: "var(--s4)" }}>
-        <div className="field">
-          <label htmlFor="cf-venue">{t("clinic.filterVenue")}</label>
-          <select id="cf-venue" className="select" value={venueId} onChange={(e) => setVenueId(e.target.value)}>
-            <option value="all">{t("clinic.allVenues")}</option>
-            {venues.filter((v) => nearIds.includes(v.id)).map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}, {v.area}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="cf-skill">{t("playerAcademy.speciality")}</label>
-          <select id="cf-skill" className="select" value={skill} onChange={(e) => setSkill(e.target.value as Skill | "all")}>
-            <option value="all">{t("playerAcademy.anySpeciality")}</option>
-            {SKILLS.map((s) => (
-              <option key={s} value={s}>
-                {t(`skills.${s}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <AreaNote />
+      <FilterBar
+        label={t("filters.label")}
+        foot={
+          <>
+            {t(list.length === 1 ? "filters.countCoachesOne" : "filters.countCoaches", { n: list.length })} <AreaNote inline />
+          </>
+        }
+      >
+        <FilterSelect
+          id="cf-venue"
+          label={t("filters.venue")}
+          value={venueId}
+          defaultValue="all"
+          onChange={setVenueId}
+          options={[{ value: "all", label: t("filters.all") }, ...venues.filter((v) => nearIds.includes(v.id)).map((v) => ({ value: v.id, label: v.name }))]}
+        />
+        <FilterSelect
+          id="cf-skill"
+          label={t("playerAcademy.speciality")}
+          value={skill}
+          defaultValue="all"
+          onChange={setSkill}
+          options={[{ value: "all" as Skill | "all", label: t("filters.all") }, ...SKILLS.map((x) => ({ value: x as Skill | "all", label: t(`skills.${x}`) }))]}
+        />
+        <FilterReset
+          active={venueId !== "all" || skill !== "all"}
+          onReset={() => {
+            setVenueId("all");
+            setSkill("all");
+          }}
+        />
+      </FilterBar>
       {list.length === 0 ? (
         nearIds.length === 0 ? (
           <EmptyState
@@ -90,7 +98,7 @@ export function CoachFinder() {
               <li key={c.id} className="clinic-row">
                 <div className="stack-sm">
                   <p className="row" style={{ gap: "var(--s2)" }}>
-                    <span className="h3">{c.name}</span>
+                    <span className="h3"><PersonLink id={c.id} /></span>
                     <span className="tag">{t(`coach.employment.${c.employment}`)}</span>
                   </p>
                   <p className="small">

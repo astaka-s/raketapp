@@ -34,25 +34,32 @@
       "schedule": "Schedule",
       "academy": "Academy",
       "account": "Account",
-      "competitions": "Competitions"
+      "competitions": "Competitions",
+      "people": "Friends"
     },
     "coach": {
       "today": "Today",
       "availability": "Availability",
       "clinics": "Clinics",
       "classes": "Classes",
-      "earnings": "Earnings"
+      "earnings": "Earnings",
+      "competitions": "Competitions",
+      "host": "Activities"
     },
     "academy": {
       "programs": "Programs",
       "scheduling": "Scheduling",
-      "newProgram": "New program"
+      "newProgram": "New program",
+      "host": "Activities"
     },
     "venue": {
       "calendar": "Calendar",
       "roster": "Coaches",
       "payouts": "Payouts",
-      "paymentRules": "Payment rules"
+      "paymentRules": "Payment rules",
+      "photos": "Photos",
+      "venues": "My venues",
+      "host": "Activities"
     }
   },
   "states": {
@@ -282,7 +289,25 @@
     "ratingUpSmall": "Up slightly",
     "ratingDownSmall": "Down slightly",
     "awaitingScore": "Score not entered yet",
-    "summary": "{a} vs {b}, score {score}, {result}"
+    "summary": "{a} vs {b}, score {score}, {result}",
+    "jumpLabel": "Mabar page sections",
+    "jump": {
+      "auto": "Find players",
+      "open": "Open matches",
+      "host": "Host",
+      "sparring": "Sparring",
+      "history": "History"
+    },
+    "windowName": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "windowHours": {
+      "morning": "07:00–12:00",
+      "afternoon": "12:00–17:00",
+      "evening": "17:00–22:00"
+    }
   },
   "score": {
     "title": "Enter score",
@@ -885,7 +910,9 @@
     "change": "Change",
     "noAreaTitle": "No venues in your area yet",
     "noAreaBody": "There are no venues in your selected area right now. Change your city or increase the distance in Account.",
-    "changeLocation": "Change location"
+    "changeLocation": "Change location",
+    "areaRadiusShort": "within {km} km of {city}.",
+    "areaCityShort": "in {city}."
   },
   "profilePhoto": {
     "sectionLabel": "Profile photo",
@@ -993,7 +1020,9 @@
     "joinWithPass": "Join with pass",
     "sessionBack": "Cancelled. One session is back on your clinic pass.",
     "sessionReturns": "Session returned",
-    "sessionLost": "Session lost"
+    "sessionLost": "Session lost",
+    "sessionsN": "{n} sessions",
+    "eachSession": "{price} a session"
   },
   "reschedule": {
     "alreadyMoved": "This booking has already been moved once. You can only move it once.",
@@ -1065,7 +1094,7 @@
   },
   "competitions": {
     "title": "Competitions",
-    "intro": "Standings and fixtures for the competitions you play in.",
+    "intro": "Create competitions, enter them, and follow the tables.",
     "yourTeam": "Your team: {team}",
     "rank": "Rank {rank} of {total}",
     "next": "Next: {opponent}, {when}, court {court}.",
@@ -1123,5 +1152,574 @@
     "saveAccount": "Save account",
     "accountPrivacy": "Once saved, only the last 4 digits are shown.",
     "estimateLoss": "Likely loss of {amount}"
+  },
+  "photos": {
+    "count": "{n} photos",
+    "nth": "{name}, photo {n} of {total}",
+    "add": "Add photos",
+    "manage": "Photos ({n})",
+    "title": "Photos: {name}",
+    "hint": "The first photo is the cover on cards. Up to {max} photos.",
+    "cover": "Cover",
+    "makeCover": "Make cover",
+    "makeCoverOf": "Make photo {n} the cover",
+    "remove": "Remove",
+    "removeOf": "Remove photo {n}",
+    "coverSet": "Cover changed.",
+    "removed": "Photo removed.",
+    "added": "{n} photos added.",
+    "addedSome": "{n} photos added. Up to {max} photos, the rest were skipped.",
+    "empty": "No photos yet.",
+    "pick": "Choose photos",
+    "camera": "Take a photo",
+    "full": "{max} photos already. Remove one to add another.",
+    "processing": "Processing photos…",
+    "storageFull": "The photo could not be saved. Remove another photo, then try again.",
+    "notImage": "This file is not a photo. Choose a JPG or PNG.",
+    "readFailed": "The photo could not be opened. Try another one.",
+    "pageTitle": "Venue and court photos",
+    "venueHeading": "Venue and court photos",
+    "venueIntro": "Each venue's first photo is its cover in the court booking list. Court photos show on the venue page.",
+    "courtsHeading": "Court photos",
+    "academyHeading": "Academy photos",
+    "academyIntro": "Shown on the players' Academy page."
+  },
+  "hostMabar": {
+    "open": "Host a mabar",
+    "title": "Host a mabar",
+    "yours": "Your mabar",
+    "cardTitle": "Mabar at {venue}",
+    "cancel": "Cancel mabar",
+    "type": "Match type",
+    "rule": "The court is booked in your name now. Players rated {min}–{max} can join. You pay {amount}; the three other players pay their share when they join.",
+    "pay": "Pay {amount} and host",
+    "ticket": "Mabar you host",
+    "done": "Mabar open at {venue}, Court {court}. Add photos so other players want to join.",
+    "heading": "Host a mabar",
+    "intro": "Book a court first; three players with a similar rating join.",
+    "none": "You aren't hosting a mabar yet.",
+    "price": "Price per player (Rp)",
+    "priceHint": "Court hire {court}. Split evenly between 4 players: {share}.",
+    "shortfall": "This price doesn't cover the court. The host pays the missing {amount}.",
+    "ruleHost": "The court is booked in your name now ({court}). Four players pay your price when they join.",
+    "payHost": "Pay {amount} for the court and host",
+    "doneHost": "Mabar open at {venue}, Court {court}. Players can join from Open matches.",
+    "joinTitle": "Join mabar",
+    "errors": {
+      "price": "Enter the price in rupiah without dots."
+    }
+  },
+  "cm": {
+    "mine": "Competitions you run",
+    "create": "Create a competition",
+    "mineEmptyTitle": "You don't run any competitions yet",
+    "mineEmptyBody": "Run a tournament for friends, clinic members or your community. The draw and schedule are made for you.",
+    "openTitle": "Open for entries",
+    "openEmptyTitle": "No competitions are taking entries",
+    "openEmptyBody": "Competitions from coaches and other players show up here.",
+    "by": "by {name}",
+    "registered": "You're entered",
+    "free": "Free",
+    "ratingRange": "rating {min}–{max}",
+    "openCard": "View",
+    "entryCount": {
+      "team": "{n} of {max} teams",
+      "individual": "{n} of {max} players"
+    },
+    "feePer": {
+      "team": "{amount} per team",
+      "individual": "{amount} per player"
+    },
+    "status": {
+      "registration": "Entries open",
+      "running": "In progress",
+      "finished": "Finished"
+    },
+    "format": {
+      "groups": "Groups then knockout",
+      "knockout": "Knockout",
+      "league": "League"
+    },
+    "formatHint": {
+      "groups": "Teams play everyone in their group. The top teams of each group go into a knockout up to the final.",
+      "knockout": "Lose once and you're out. Top seeds get a bye when the numbers don't fit.",
+      "league": "Every team plays every other once. The table decides the winner."
+    },
+    "entryMode": {
+      "team": "Enter as a pair",
+      "individual": "Enter alone"
+    },
+    "entryModeHint": {
+      "team": "Players enter together with their partner.",
+      "individual": "Players enter alone. At the draw the strongest is paired with the weakest so teams are even."
+    },
+    "sets": {
+      "one": "1 set",
+      "best3": "Best of 3"
+    },
+    "f": {
+      "name": "Competition name",
+      "namePlaceholder": "e.g. Kemang Weekend Cup",
+      "entryMode": "How players enter",
+      "format": "Format",
+      "groups": "Number of groups",
+      "groupsN": "{n} groups",
+      "advance": "Through from each group",
+      "advanceN": "Top {n}",
+      "third": "Play a third-place match",
+      "sets": "Match length",
+      "ratingMin": "Minimum rating",
+      "ratingMax": "Maximum rating",
+      "noLimit": "No limit",
+      "max": {
+        "team": "Maximum teams",
+        "individual": "Maximum players"
+      },
+      "fee": {
+        "team": "Entry fee per team (Rp)",
+        "individual": "Entry fee per player (Rp)"
+      },
+      "feeHint": "Enter 0 if free.",
+      "start": "Start date",
+      "startHour": "Start time",
+      "minutes": "Time per match",
+      "courts": "Courts used at once",
+      "scheduleHint": "Times and courts are set at the draw, from courts still free. Matches move to the next day if they don't fit.",
+      "submit": "Create and open entries"
+    },
+    "errors": {
+      "name": "Use 3 to 60 characters.",
+      "fee": "Enter the fee in rupiah without dots. 0 if free.",
+      "rating": "The minimum rating can't be above the maximum.",
+      "max": "This format needs at least {n} entries.",
+      "guest": "Type the guest player's name.",
+      "pick": "Choose {n} different players."
+    },
+    "newTitle": "Create a competition",
+    "newIntro": "Set the format, fee and schedule. The draw happens when entries close.",
+    "coachTitle": "Competitions",
+    "coachIntro": "Tournaments you run for members and players at your venues.",
+    "notFoundTitle": "Competition not found",
+    "notFoundBody": "The organiser may have deleted it.",
+    "back": "← All competitions",
+    "bye": "Bye",
+    "tbd": "To be decided",
+    "champion": "Champion",
+    "championSoFar": "Champion (third-place match still to play)",
+    "stage": {
+      "round": "Round {n}",
+      "group": "Group {g}",
+      "third": "Third-place match",
+      "final": "Final",
+      "semi": "Semi-final",
+      "quarter": "Quarter-final",
+      "last": "Last {n}"
+    },
+    "src": {
+      "group": "Group {g} place {place}",
+      "winner": "Winner of #{n}",
+      "loser": "Loser of #{n}"
+    },
+    "admin": "Manage",
+    "income": "Entry fees in",
+    "courtCost": "Court hire",
+    "afterDraw": "Worked out after the draw",
+    "balance": "Left for prizes and running costs",
+    "drawHint": "The draw closes entries, splits groups or the bracket by rating, and books courts for every match. Needs at least {n} entries.",
+    "draw": "Close entries and draw",
+    "delete": "Delete competition",
+    "finish": "Mark as finished",
+    "drawn": "Draw done. Every match has a time and a court.",
+    "drawnSome": "Draw done. {n} matches have no court yet; arrange them with the venue.",
+    "drawErrors": {
+      "too_few": "Not enough entries yet. Needs at least {n}.",
+      "groups_too_small": "Not enough entries for groups. Needs at least {n}.",
+      "odd_players": "The number of players must be even so they can be paired.",
+      "too_many": "Too many entries. Remove those who aren't playing."
+    },
+    "copyLink": "Copy entry link",
+    "copied": "Link copied",
+    "addEntry": "Add entry",
+    "enter": "Enter",
+    "full": "Full",
+    "enterTitle": "Enter {name}",
+    "ratingRule": "Open to ratings {min}–{max}. Yours is {mine}.",
+    "noEntriesTitle": "No entries yet",
+    "noEntriesBody": "Share the entry link with players, or add entries yourself.",
+    "avgRating": "Average rating {rating}",
+    "noRating": "No rating yet",
+    "guest": "Guest",
+    "paid": "Paid",
+    "unpaid": "Not paid",
+    "withdraw": "Withdraw",
+    "removeEntry": "Remove",
+    "refundHint": "Withdraw before the draw and the entry fee is refunded in full.",
+    "teamRating": "Team rating",
+    "notEligible": "The rating is outside this competition's range.",
+    "payEnter": "Pay {amount} and enter",
+    "playerN": "Player {n}",
+    "choose": "Choose a player",
+    "guestOption": "Guest player (not on the app)",
+    "guestName": "Guest player's name",
+    "paidCash": "Paid {amount} to you directly",
+    "table": "Table",
+    "advances": "goes through",
+    "advancesShort": "Through",
+    "bracket": "Bracket",
+    "schedule": "Match schedule",
+    "noSlot": "No court yet",
+    "enterScore": "Enter score",
+    "editScore": "Edit score",
+    "wo": "W/O",
+    "tiebreakRule": "Table: 3 points for a win. Ties go to set difference, game difference, head-to-head, then seed.",
+    "scoreTitle": "Enter score",
+    "saveScore": "Save score",
+    "woTitle": "Win by walkover",
+    "woHint": "Use when a team doesn't turn up or withdraws.",
+    "woWin": "{team} wins by walkover",
+    "scoreRules": {
+      "one": "One set: 6-4 or wider, 7-5, or 7-6 with a tiebreak.",
+      "best3": "Best of 3: a third set is only played at one set all."
+    },
+    "scoreErrors": {
+      "incomplete": "Enter both teams' games.",
+      "not_finished": "That's not a finished set. A set ends at 6-4 or wider, 7-5, or 7-6.",
+      "needs_tiebreak": "7-6 needs the tiebreak score.",
+      "invalid_tiebreak": "A tiebreak is won at 7 points by at least 2.",
+      "too_many_games": "A set has at most 7 games.",
+      "no_winner": "No winner yet. Add the third set.",
+      "extra_set": "A set was entered that wasn't needed. Remove the last set."
+    },
+    "shortfall": "Short of court hire"
+  },
+  "start": {
+    "button": "Start",
+    "back": "Back",
+    "title": {
+      "player": "What do you want to play?",
+      "coach": "What do you want to open?",
+      "academy": "What do you want to set up?",
+      "venue": "What do you want to manage?"
+    },
+    "choice": {
+      "mabar": {
+        "title": "Mabar",
+        "body": "Play with 3 players of a similar rating."
+      },
+      "book": {
+        "title": "Book a court",
+        "body": "Pick a date, time and venue."
+      },
+      "clinic": {
+        "title": "Join a clinic",
+        "body": "A one-off training session with a coach."
+      },
+      "class": {
+        "title": "Join a class",
+        "body": "A weekly class at your level."
+      },
+      "sparring": {
+        "title": "Sparring",
+        "body": "You and a partner against another pair."
+      },
+      "tournament": {
+        "title": "Tournament",
+        "body": "Enter a tournament or run your own."
+      },
+      "openClinic": {
+        "title": "Open a clinic",
+        "body": "Book the court, set the seats, invite players."
+      },
+      "openClass": {
+        "title": "Open a weekly class",
+        "body": "A weekly schedule for one level."
+      },
+      "coachTournament": {
+        "title": "Run a tournament",
+        "body": "Groups, knockout or league, scheduled for you."
+      },
+      "openProgram": {
+        "title": "Open a class program",
+        "body": "A new program for the academy."
+      },
+      "fillClasses": {
+        "title": "Build classes from the waiting list",
+        "body": "Group waiting athletes into new classes."
+      },
+      "venueCalendar": {
+        "title": "Court calendar",
+        "body": "See and manage court use."
+      },
+      "venuePhotos": {
+        "title": "Venue photos",
+        "body": "Add photos of the venue and each court."
+      },
+      "registerVenue": {
+        "title": "Register a venue",
+        "body": "Venue details, courts and its Google Maps point."
+      },
+      "hostMabar": {
+        "title": "Host a mabar",
+        "body": "Book a court, set the price and open it to 4 players."
+      }
+    },
+    "sub": {
+      "auto": {
+        "title": "Find 3 players for me",
+        "body": "Pick a venue and time; we find a balanced game."
+      },
+      "joinOpen": {
+        "title": "Join an open match",
+        "body": "Matches still short of players."
+      },
+      "host": {
+        "title": "Host my own mabar",
+        "body": "Book a court now and let others join."
+      },
+      "acceptSparring": {
+        "title": "Accept a challenge",
+        "body": "Another pair has booked a court and needs opponents."
+      },
+      "postSparring": {
+        "title": "Post a sparring",
+        "body": "Book a court and wait for a pair to accept."
+      },
+      "enterTournament": {
+        "title": "Enter a tournament",
+        "body": "Tournaments still taking entries."
+      },
+      "createTournament": {
+        "title": "Run a tournament",
+        "body": "Set the format, fee and schedule."
+      }
+    },
+    "dragHint": "Tap to start. Drag to move the button.",
+    "resetPosition": "Put the Start button back in the bottom-right corner"
+  },
+  "social": {
+    "title": "Friends",
+    "intro": "Follow players and coaches to see when they play, train or enter a tournament.",
+    "tabsLabel": "Friend lists",
+    "tab": {
+      "find": "Find",
+      "following": "Following ({n})",
+      "followers": "Followers ({n})"
+    },
+    "findTitle": "Find players and coaches",
+    "search": "Name",
+    "searchPlaceholder": "Search by name",
+    "noResults": "Nobody called \"{q}\".",
+    "suggested": "People you may know",
+    "reason": {
+      "playedWith": "Played with you",
+      "followsYou": "Follows you",
+      "sameVenue": "Plays at your venues",
+      "coachAtVenue": "Coach at your venue"
+    },
+    "empty": {
+      "following": {
+        "title": "You don't follow anyone yet",
+        "body": "Follow playing partners or coaches so their games show on Home."
+      },
+      "followers": {
+        "title": "No followers yet",
+        "body": "Players you play with can follow you from your profile."
+      }
+    },
+    "follow": "Follow",
+    "followBack": "Follow back",
+    "following": "Following",
+    "followName": "Follow {name}",
+    "unfollowName": "Unfollow {name}",
+    "followsYou": "Follows you",
+    "followersWord": "followers",
+    "followingWord": "following",
+    "coach": "Coach",
+    "player": "Player",
+    "feedTitle": "From people you follow",
+    "feedEmptyTitle": "Nothing coming up",
+    "feedEmptyBody": "Games, sparring, clinics and tournaments from people you follow show here.",
+    "findPeople": "Find friends",
+    "see": "View",
+    "activity": {
+      "openMatch": "is in an open match with spots left",
+      "sparring": "posted a sparring and needs opponents",
+      "clinicHost": "is running a clinic",
+      "clinicJoin": "joined a clinic",
+      "competition": "entered {name}"
+    },
+    "back": "← Friends",
+    "side": "Side",
+    "plays": "Usually plays at",
+    "specialities": "Specialities",
+    "teaches": "Teaches at",
+    "seeClasses": "See their classes",
+    "upcoming": "Coming up",
+    "together": "Played with you",
+    "asPartner": "Same team",
+    "asOpponent": "Opponent"
+  },
+  "maps": {
+    "frameTitle": "Map of {name}",
+    "directions": "Directions",
+    "open": "Open in Google Maps",
+    "newTab": "(opens a new tab)",
+    "location": "Location",
+    "pickLabel": "Google Maps link or coordinates",
+    "pickHint": "In Google Maps, long-press the venue and copy its coordinates, or copy the full link from the address bar.",
+    "shortLink": "Short maps.app.goo.gl links carry no coordinates. Open the link, then copy the full link from the address bar.",
+    "unreadable": "Couldn't read a location. Paste coordinates like -6.2607, 106.8137.",
+    "outsideIndonesia": "This point is outside Indonesia. Check it again; latitude and longitude may be swapped.",
+    "useMine": "Use my current location",
+    "noGeo": "This device can't read its location.",
+    "locating": "Reading location…",
+    "geoDenied": "Location permission was refused. Paste coordinates from Google Maps.",
+    "preview": "the chosen point",
+    "register": "Register a new venue",
+    "applications": "Awaiting review",
+    "pending": "Awaiting review",
+    "appSummary": "{courts} {type} courts · open {open}.00–{close}.00 · {offPeak} off-peak, {peak} peak per hour",
+    "withdraw": "Withdraw registration",
+    "editTitle": "Location of {name}",
+    "courtCount": "{n} courts",
+    "edit": "Edit location",
+    "address": "Full address",
+    "save": "Save location",
+    "errors": {
+      "address": "Write the venue's full address.",
+      "location": "Choose the venue's point on the map.",
+      "name": "Use at least 3 characters.",
+      "courts": "Enter the number of courts, 1 to 30.",
+      "hours": "Closing time must be after opening time.",
+      "price": "Enter the hourly price in rupiah.",
+      "peakLower": "The peak price can't be lower than off-peak."
+    },
+    "submittedTitle": "Venue registration sent",
+    "submittedBody": "The RaketAcademy team checks the details and location. Once approved, the venue shows in court booking.",
+    "backToVenues": "Back to My venues",
+    "name": "Venue name",
+    "pinLegend": "Map point",
+    "courts": "Number of courts",
+    "courtType": "Court type",
+    "opens": "Opens",
+    "closes": "Closes",
+    "offPeak": "Off-peak price per hour (Rp)",
+    "peak": "Peak price per hour (Rp)",
+    "reviewHint": "New venues are checked before players see them.",
+    "submit": "Send registration",
+    "myTitle": "My venues",
+    "myIntro": "Where your venues show for players, and new venue registrations.",
+    "registerTitle": "Register a venue",
+    "registerIntro": "Fill in the venue details and set its point on Google Maps."
+  },
+  "listing": {
+    "legend": "Info for players",
+    "title": "Title",
+    "description": "Description",
+    "descriptionPlaceholder": "What you'll train or play, who it's for, and what to bring.",
+    "photos": "Photos",
+    "photoN": "Photo {n}",
+    "photosHint": "The first photo is the banner. Up to {max} photos.",
+    "terms": "Terms and conditions",
+    "termsPlaceholder": "e.g. arrive 15 minutes early, bring your own racket, no refund for no-shows.",
+    "termsHint": "Players must agree before paying. Leave empty if there are none.",
+    "errors": {
+      "title": "Use 3 to {max} characters.",
+      "long": "At most {max} characters.",
+      "coach": "Choose the coach who runs the clinic."
+    },
+    "fixAbove": "Check the info for players above.",
+    "academyName": "RaketAcademy Academy",
+    "venueHost": "Venue owner",
+    "hostedBy": "Hosted by {name}",
+    "termsShow": "Terms and conditions",
+    "termsFromHost": "The host's terms",
+    "agree": "I have read and agree to these terms",
+    "coach": "Coach",
+    "clinicTitlePlaceholder": "e.g. Saturday Morning Víbora Clinic",
+    "mabarTitlePlaceholder": "e.g. Easy Friday Night Mabar",
+    "titleOptional": "Title (optional)",
+    "practical": "Practical info",
+    "practicalHint": "Answer what players usually ask. Leave out what doesn't apply.",
+    "rackets": "Rackets",
+    "racket": {
+      "provided": "Provided",
+      "rent": "Rent at venue",
+      "bring": "Bring your own"
+    },
+    "balls": "Balls",
+    "ball": {
+      "provided": "Provided",
+      "bring": "Bring your own"
+    },
+    "rain": "If it rains before play",
+    "rainPlan": {
+      "indoor": "Move to an indoor court",
+      "reschedule": "Reschedule, free",
+      "refund": "Full refund",
+      "credit": "Credit for another game"
+    },
+    "rainNote": "Note about rain",
+    "rainNotePlaceholder": "e.g. if rain stops play, the rest is made up next week.",
+    "parking": "Parking",
+    "parkingPlaceholder": "e.g. cars in the basement, free for 2 hours. Motorbikes beside the building.",
+    "arrive": "Arrive",
+    "arriveBefore": "{n} minutes before the start",
+    "bring": "What to bring",
+    "bringPlaceholder": "e.g. padel shoes, water, towel",
+    "notSaid": "Not stated",
+    "racketFact": {
+      "provided": "Rackets provided",
+      "rent": "Rackets for rent",
+      "bring": "Bring your racket"
+    },
+    "ballFact": {
+      "provided": "Balls provided",
+      "bring": "Bring balls"
+    },
+    "rainFact": {
+      "indoor": "Rain: moves indoor",
+      "reschedule": "Rain: rescheduled",
+      "refund": "Rain: refunded",
+      "credit": "Rain: credit"
+    },
+    "moreInfo": "Full details",
+    "sparringTitlePlaceholder": "e.g. Saturday morning sparring, 2 sets",
+    "rainShort": "If it rains"
+  },
+  "host": {
+    "title": "Activities",
+    "intro": "Mabar, clinics and classes you open for players.",
+    "create": {
+      "mabar": "Host a mabar",
+      "clinic": "Open a clinic",
+      "class": "Open a class"
+    },
+    "mabar": "Mabar",
+    "clinics": "Clinics",
+    "classes": "Classes",
+    "emptyTitle": "Nothing yet",
+    "emptyMabar": "Mabar you host show in players' Open matches list.",
+    "emptyClinic": "Clinics you open show in players' Academy.",
+    "emptyClass": "Weekly classes you open show in players' Academy.",
+    "newMabar": "Host a mabar",
+    "newMabarIntro": "Book a court and open it to 4 players.",
+    "newClinic": "Open a clinic",
+    "newClinicIntro": "Pick a coach, book the court and set the seats.",
+    "newClass": "Open a weekly class",
+    "newClassIntro": "A weekly class with a coach at your venue."
+  },
+  "filters": {
+    "label": "Filters",
+    "reset": "Reset",
+    "all": "All",
+    "venue": "Venue",
+    "removeCoach": "Remove filter {coach}",
+    "count": "{n} clinics",
+    "countClasses": "{n} classes",
+    "countCoaches": "{n} coaches",
+    "countOne": "{n} clinic",
+    "countClassesOne": "{n} class",
+    "countCoachesOne": "{n} coach"
   }
 }

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
+import { FilterBar, FilterLinkChip, FilterReset, FilterSelect, FilterToggle } from "./filters";
+import { ListingDetails, ListingSummary, TermsConsent } from "./listing-fields";
+import { PhotoCover } from "./entity-photos";
 import { ME, PROTOTYPE_NOW, coachById, courtById, playerById, venueById, type Clinic } from "@/lib/data";
 import { formatDay, formatIdr, formatTime, formatTzName } from "@/lib/format";
 import { levelOf, priceOfClinic, shareBp } from "@/lib/rules";
@@ -58,32 +61,44 @@ export function ClinicFinder() {
 
   return (
     <div className="stack-lg">
-      {coachFilter && coachById(coachFilter) ? (
-        <p className="row">
-          <span className="tag tag-solid">{t("playerAcademy.coachFilter", { coach: coachById(coachFilter)!.name })}</span>
-          <Link href={`/${locale}/player/academy/clinics`} className="small">
-            {t("playerAcademy.allCoaches")}
-          </Link>
-        </p>
-      ) : null}
-      <div className="stack">
-        <div className="chips" role="group" aria-label={t("clinic.filterVenue")}>
-          {["all", ...nearIds].map((id) => (
-            <button key={id} type="button" className="chip" aria-pressed={venueId === id} onClick={() => setVenueId(id)}>
-              {id === "all" ? t("clinic.allVenues") : `${venueById(id)?.name}, ${venueById(id)?.area.split(",")[0]}`}
-            </button>
-          ))}
-        </div>
-        <div className="chips">
-          <button type="button" className="chip" aria-pressed={mineOnly} onClick={() => setMineOnly((v) => !v)}>
-            {t("clinic.levelMine", { level: t(`levels.${myLevel}`) })}
-          </button>
-          <button type="button" className="chip" aria-pressed={openOnly} onClick={() => setOpenOnly((v) => !v)}>
-            {t("clinic.openOnly")}
-          </button>
-        </div>
-        <AreaNote />
-      </div>
+      <FilterBar
+        label={t("filters.label")}
+        foot={
+          <>
+            {t(shown.length === 1 ? "filters.countOne" : "filters.count", { n: shown.length })} <AreaNote inline />
+          </>
+        }
+      >
+        {coachFilter && coachById(coachFilter) ? (
+          <FilterLinkChip
+            href={`/${locale}/player/academy/clinics`}
+            label={coachById(coachFilter)!.name}
+            removeLabel={t("filters.removeCoach", { coach: coachById(coachFilter)!.name })}
+          />
+        ) : null}
+        <FilterSelect
+          id="cl-venue"
+          label={t("filters.venue")}
+          value={venueId}
+          defaultValue="all"
+          onChange={setVenueId}
+          options={[{ value: "all", label: t("filters.all") }, ...nearIds.map((id) => ({ value: id, label: venueById(id)?.name ?? id }))]}
+        />
+        <FilterToggle pressed={mineOnly} onChange={setMineOnly}>
+          {t("clinic.levelMine", { level: t(`levels.${myLevel}`) })}
+        </FilterToggle>
+        <FilterToggle pressed={openOnly} onChange={setOpenOnly}>
+          {t("clinic.openOnly")}
+        </FilterToggle>
+        <FilterReset
+          active={venueId !== "all" || mineOnly || openOnly}
+          onReset={() => {
+            setVenueId("all");
+            setMineOnly(false);
+            setOpenOnly(false);
+          }}
+        />
+      </FilterBar>
 
       <PassPanel />
 
@@ -158,16 +173,25 @@ function ClinicRow({ clinic: c, fromLink, onJoin }: { clinic: Clinic; fromLink: 
   return (
     <li className="clinic-row">
       <div className="stack-sm">
+        <PhotoCover kind="clinic" refId={c.id} alt={t("clinic.headline", { skill: t(`skills.${c.focus}`), coach: coach.name })} />
         <p className="row" style={{ gap: "var(--s2)" }}>
           <span className="tag">{c.level ? t("clinic.forLevel", { level: t(`levels.${c.level}`) }) : t("clinic.anyLevel")}</span>
           {fromLink ? <span className="tag tag-court">{t("clinic.fromLink")}</span> : null}
         </p>
-        <h3 className="h3">{t("clinic.headline", { skill: t(`skills.${c.focus}`), coach: coach.name })}</h3>
+        {c.title ? (
+          <>
+            <h3 className="h3">{c.title}</h3>
+            <p className="small">{t("clinic.headline", { skill: t(`skills.${c.focus}`), coach: coach.name })}</p>
+          </>
+        ) : (
+          <h3 className="h3">{t("clinic.headline", { skill: t(`skills.${c.focus}`), coach: coach.name })}</h3>
+        )}
         <p className="small muted">
           {formatDay(c.start, venue.timezone, locale)}, {formatTime(c.start, venue.timezone, locale)}–
           {formatTime(c.end, venue.timezone, locale)} {formatTzName(venue.timezone, locale)} · {venue.name} ·{" "}
           {t("common.court")} {courtById(c.courtId)?.name}
         </p>
+        <ListingSummary info={c} venueId={c.venueId} />
         <div className="seats" aria-label={t("clinic.seats", { joined: c.joined.length, seats: c.seats })}>
           <div className="bar" aria-hidden="true">
             <span style={{ width: `${(Math.min(c.joined.length, c.seats) / c.seats) * 100}%` }} />
@@ -230,6 +254,7 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
   const price = priceOfClinic(c)!;
   const policy = usePaymentPolicy(c.venueId);
   const tiers = policy.cancellationTiers;
+  const [agreed, setAgreed] = useState(false);
   const pass = activePass(useMyPasses());
   const [method, setMethod] = useState<(typeof PAY_METHODS)[number] | "pass">(pass ? "pass" : "qris");
   const usingPass = method === "pass" && pass !== undefined;
@@ -240,6 +265,7 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
 
   return (
     <div className="stack">
+      <ListingDetails info={c} kind="clinic" refId={c.id} alt={c.title ?? t("clinic.headline", { skill: t(`skills.${c.focus}`), coach: coach.name })} />
       <dl className="kv">
         <dt>{t("clinic.coach")}</dt>
         <dd>{coach.name}</dd>
@@ -298,6 +324,7 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
           </tbody>
         </table>
       </div>
+      <TermsConsent terms={c.terms} checked={agreed} onChange={setAgreed} id={`agree-${c.id}`} />
       {error ? (
         <p className="error-text" role="alert">
           {error}
@@ -306,6 +333,7 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
       <button
         type="button"
         className="btn btn-primary"
+        disabled={Boolean(c.terms) && !agreed}
         onClick={() => {
           if (live.joined.length >= live.seats) {
             setError(t("clinic.fullNow"));
@@ -316,7 +344,7 @@ function JoinForm({ clinic: c, onJoined }: { clinic: Clinic; onJoined: (coachNam
           addScheduleItem({
             id: `cl-${c.id}`,
             kind: "clinic",
-            title: t("clinic.headline", { skill: t(`skills.${c.focus}`), coach: coach.name }),
+            title: c.title ?? t("clinic.headline", { skill: t(`skills.${c.focus}`), coach: coach.name }),
             venueId: c.venueId,
             courtId: c.courtId,
             start: c.start,

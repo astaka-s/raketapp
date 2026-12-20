@@ -1,7 +1,10 @@
 "use client";
 
+import { sampleFollows, type Follow } from "./social";
+import { sampleTournaments } from "./tournament-samples";
+import type { Tournament } from "./tournament";
 import { useMemo, useSyncExternalStore, type CSSProperties } from "react";
-import { ME, PROTOTYPE_NOW, cities, clinics as sampleClinics, distanceKm, venueById, venues, type CityId, type Clinic, type LevelId, type Program, type ScheduleItem } from "./data";
+import { ME, PROTOTYPE_NOW, cities, clinics as sampleClinics, distanceKm, venueById, venues, type CityId, type Clinic, type LevelId, type ListingInfo, type Program, type ScheduleItem } from "./data";
 import { resolvePolicy, type PaymentPolicy, type VenuePaymentSettings } from "./policy";
 import { venueReviews as sampleReviews, type PassProduct, type VenueReview } from "./features";
 
@@ -235,7 +238,7 @@ export function useNowSeconds(): number {
 
 /* ---------- Sparring ---------- */
 
-export interface StoredSparring {
+export interface StoredSparring extends ListingInfo {
   id: string;
   venueId: string;
   courtId: string;
@@ -335,3 +338,173 @@ export interface PayoutAccount {
 const payoutAccountStore = createListStore<PayoutAccount>("ra-prototype-payout-account");
 export const usePayoutAccount = (): PayoutAccount | undefined => payoutAccountStore.use()[0];
 export const savePayoutAccount = (a: Omit<PayoutAccount, "id">) => payoutAccountStore.put({ id: "me", ...a });
+
+/* ---------- Photos for venues, courts, clinics, classes, the academy, mabar and sparring ---------- */
+
+export type PhotoKind = "venue" | "court" | "clinic" | "program" | "academy" | "mabar" | "sparring" | "competition";
+/** Photos of one thing; the first is the cover. */
+export interface PhotoSet {
+  id: string;
+  photos: string[];
+}
+export const MAX_PHOTOS = 6;
+
+const photoStore = createListStore<PhotoSet>("ra-prototype-photos");
+const photoKey = (kind: PhotoKind, refId: string) => `${kind}:${refId}`;
+const NO_PHOTOS: string[] = [];
+
+export const usePhotoSets = photoStore.use;
+
+export function usePhotos(kind: PhotoKind, refId: string): string[] {
+  const sets = photoStore.use();
+  const key = photoKey(kind, refId);
+  return sets.find((s) => s.id === key)?.photos ?? NO_PHOTOS;
+}
+
+/** False when the device storage is full; nothing is changed then. */
+export function savePhotos(kind: PhotoKind, refId: string, photos: string[]): boolean {
+  const id = photoKey(kind, refId);
+  try {
+    if (photos.length === 0) photoStore.remove(id);
+    else photoStore.put({ id, photos: photos.slice(0, MAX_PHOTOS) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* ---------- Mabar the player hosts ---------- */
+
+export interface HostedMabar extends ListingInfo {
+  id: string;
+  venueId: string;
+  courtId: string;
+  start: string;
+  end: string;
+  type: "friendly" | "competitive";
+  ratingMin: number;
+  ratingMax: number;
+  pricePerPlayer: number;
+}
+const hostedStore = createListStore<HostedMabar>("ra-prototype-hosted-mabar");
+export const useHostedMabar = hostedStore.use;
+export const addHostedMabar = hostedStore.add;
+export const removeHostedMabar = hostedStore.remove;
+
+/* ---------- Competitions people organise (sample ones can be edited too) ---------- */
+
+const tournamentStore = createListStore<Tournament>("ra-prototype-tournaments");
+
+export function useTournaments(): Tournament[] {
+  const stored = tournamentStore.use();
+  return useMemo(
+    () => [...sampleTournaments.filter((x) => !stored.some((s) => s.id === x.id)), ...stored],
+    [stored],
+  );
+}
+export function useTournament(id: string | null): Tournament | undefined {
+  return useTournaments().find((x) => x.id === id);
+}
+export const saveTournament = tournamentStore.put;
+/** Removes a competition the user created. For a sample it only drops local changes. */
+export function deleteTournament(id: string) {
+  tournamentStore.remove(id);
+}
+
+/* ---------- Following people ---------- */
+
+/** Changes on top of the sample follows: on = follow, off = unfollow. */
+interface FollowChange {
+  id: string;
+  on: boolean;
+}
+const followStore = createListStore<FollowChange>("ra-prototype-follows");
+
+export function useFollows(): Follow[] {
+  const changes = followStore.use();
+  return useMemo(() => {
+    const map = new Map(sampleFollows.map((f) => [`${f.from}>${f.to}`, f]));
+    for (const c of changes) {
+      const [from, to] = c.id.split(">");
+      if (c.on) map.set(c.id, { from, to });
+      else map.delete(c.id);
+    }
+    return [...map.values()];
+  }, [changes]);
+}
+
+export function setFollow(from: string, to: string, on: boolean) {
+  if (from === to) return;
+  followStore.put({ id: `${from}>${to}`, on });
+}
+
+/* ---------- Venue locations and new venue registrations ---------- */
+
+export interface VenueLocation {
+  /** Venue id. */
+  id: string;
+  address: string;
+  lat: number;
+  lng: number;
+}
+const venueLocationStore = createListStore<VenueLocation>("ra-prototype-venue-locations");
+export const saveVenueLocation = venueLocationStore.put;
+
+/** The owner's saved pin and address, or the venue's own coordinates and area. */
+export function useVenueLocation(venueId: string): VenueLocation | null {
+  const saved = venueLocationStore.use().find((l) => l.id === venueId);
+  const v = venueById(venueId);
+  if (saved) return saved;
+  return v ? { id: v.id, address: v.area, lat: v.lat, lng: v.lng } : null;
+}
+
+export interface VenueApplication {
+  id: string;
+  name: string;
+  address: string;
+  cityId: string;
+  lat: number;
+  lng: number;
+  courts: number;
+  courtType: "indoor" | "outdoor" | "panoramic";
+  openHour: number;
+  closeHour: number;
+  offPeakPerHour: number;
+  peakPerHour: number;
+  submittedAt: string;
+}
+const applicationStore = createListStore<VenueApplication>("ra-prototype-venue-applications");
+export const useVenueApplications = applicationStore.use;
+export const addVenueApplication = applicationStore.add;
+export const removeVenueApplication = applicationStore.remove;
+
+/** Players who joined a hosted mabar. */
+interface MabarJoin {
+  id: string;
+  mabarId: string;
+  playerId: string;
+}
+const mabarJoinStore = createListStore<MabarJoin>("ra-prototype-mabar-joins");
+export const useMabarJoins = mabarJoinStore.use;
+export function joinHostedMabar(mabarId: string, playerId: string) {
+  mabarJoinStore.put({ id: `${mabarId}:${playerId}`, mabarId, playerId });
+}
+
+/* ---------- Start button position ---------- */
+
+/** Where the player dragged the floating Start button: the screen edge it snapped to and its height as a share of the viewport. */
+export interface FabPosition {
+  id: "start";
+  side: "left" | "right";
+  top: number;
+}
+const fabStore = createListStore<FabPosition>("raket.fabPosition");
+export function useFabPosition(): FabPosition | undefined {
+  return fabStore.use()[0];
+}
+export function saveFabPosition(side: FabPosition["side"], top: number) {
+  fabStore.put({ id: "start", side, top: Math.min(1, Math.max(0, top)) });
+}
+export function resetFabPosition() {
+  fabStore.remove("start");
+}

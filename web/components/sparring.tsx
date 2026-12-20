@@ -1,7 +1,11 @@
 "use client";
 
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
+import { ListingDetails, ListingFields, ListingSummary, TermsConsent, commitPhotos, emptyListing, listingInfo, useListingValidation, type ListingErrors } from "./listing-fields";
+import { PhotoButton, PhotoCover } from "./entity-photos";
+import { PersonLink } from "./social";
 import { ME, PROTOTYPE_NOW, addMinutes, atLocal, courtById, nextDays, players, playerById, venueById } from "@/lib/data";
 import { sparringPosts, sparringShare, teamRating, type SparringPost } from "@/lib/features";
 import { formatDay, formatIdr, formatRating, formatTime } from "@/lib/format";
@@ -18,7 +22,6 @@ import {
   usePaymentPolicy,
   useSparringTaken,
 } from "@/lib/store";
-import { AreaNote } from "./area-note";
 import { DateStrip } from "./date-strip";
 import { Dialog } from "./dialog";
 import { EmptyState } from "./states";
@@ -33,7 +36,16 @@ export function Sparring() {
   const taken = useSparringTaken();
   const [partner, setPartner] = useState("dimas");
   const [challenge, setChallenge] = useState<SparringPost | null>(null);
-  const [creating, setCreating] = useState(false);
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  // The Start wizard links here with ?start=sparring to open the post form straight away.
+  const [creatingState, setCreatingState] = useState(false);
+  const creating = creatingState || params.get("start") === "sparring";
+  const setCreating = (v: boolean) => {
+    setCreatingState(v);
+    if (!v && params.get("start")) router.replace(pathname, { scroll: false });
+  };
   const [notice, setNotice] = useState("");
   const myTeam: [string, string] = [ME, partner];
   const myRating = teamRating(myTeam);
@@ -45,7 +57,7 @@ export function Sparring() {
     .sort((a, b) => Math.abs(teamRating(a.team) - myRating) - Math.abs(teamRating(b.team) - myRating));
 
   return (
-    <section className="stack" aria-labelledby="sparring-heading">
+    <section className="panel stack" aria-labelledby="sparring-heading">
       <div className="row-between">
         <div className="stack-sm">
           <h2 id="sparring-heading" className="h2">
@@ -71,7 +83,6 @@ export function Sparring() {
         </select>
         <p className="hint">{t("sparring.teamRating", { rating: formatRating(myRating, locale) })}</p>
       </div>
-      <AreaNote />
 
       {notice ? (
         <p className="notice" role="status">
@@ -85,9 +96,11 @@ export function Sparring() {
             const v = venueById(p.venueId)!;
             return (
               <li key={p.id} className="row-between">
-                <div>
+                <div className="stack-sm">
+                  <PhotoCover kind="sparring" refId={p.id} alt={names(p.team)} />
                   <p className="label muted">{t("sparring.yourPost")}</p>
-                  <p className="h3">{names(p.team)}</p>
+                  <p className="h3">{p.title ?? names(p.team)}</p>
+                  <ListingSummary info={p} />
                   <p className="small muted">
                     {formatDay(p.start, v.timezone, locale)} {formatTime(p.start, v.timezone, locale)} · {v.name} ·{" "}
                     {t("common.court")} {courtById(p.courtId)?.name}
@@ -95,6 +108,7 @@ export function Sparring() {
                 </div>
                 <div className="stack-sm" style={{ alignItems: "flex-end" }}>
                   <span className="tag">{t("sparring.waiting")}</span>
+                  <PhotoButton kind="sparring" refId={p.id} label={names(p.team)} />
                   <button
                     type="button"
                     className="btn btn-ghost btn-small"
@@ -122,7 +136,11 @@ export function Sparring() {
             return (
               <li key={p.id} className="row-between">
                 <div className="stack-sm">
-                  <p className="h3">{names(p.team)}</p>
+                  <PhotoCover kind="sparring" refId={p.id} alt={names(p.team)} />
+                  {p.title ? <p className="h3">{p.title}</p> : null}
+                  <p className={p.title ? undefined : "h3"}>
+                    <PersonLink id={p.team[0]} /> & <PersonLink id={p.team[1]} />
+                  </p>
                   <p className="small">
                     {t("sparring.theirRating", { rating: formatRating(teamRating(p.team), locale) })} ·{" "}
                     {gap === 0
@@ -135,6 +153,7 @@ export function Sparring() {
                     {formatDay(p.start, v.timezone, locale)} {formatTime(p.start, v.timezone, locale)}–
                     {formatTime(p.end, v.timezone, locale)} · {v.name} · {t("common.court")} {courtById(p.courtId)?.name}
                   </p>
+                  <ListingSummary info={p} />
                 </div>
                 <div className="stack-sm" style={{ alignItems: "flex-end" }}>
                   <p className="small">
@@ -184,8 +203,11 @@ function AcceptForm({ post, myTeam, onDone }: { post: SparringPost; myTeam: [str
   const policy = usePaymentPolicy(post.venueId);
   const share = sparringShare(post.venueId, post.start, post.end);
   const names = (ids: readonly string[]) => ids.map((id) => playerById(id)?.name).join(" & ");
+  const [agreed, setAgreed] = useState(false);
   return (
     <div className="stack">
+      {post.title ? <p className="h3">{post.title}</p> : null}
+      <ListingDetails info={post} kind="sparring" refId={post.id} alt={post.title ?? names(post.team)} />
       <dl className="kv">
         <dt>{t("sparring.yourTeam")}</dt>
         <dd>{names(myTeam)}</dd>
@@ -204,9 +226,11 @@ function AcceptForm({ post, myTeam, onDone }: { post: SparringPost; myTeam: [str
         <dd className="total">{formatIdr(share, locale)}</dd>
       </dl>
       <p className="hint">{t("sparring.partnerPays")}</p>
+      <TermsConsent terms={post.terms} checked={agreed} onChange={setAgreed} id={`agree-${post.id}`} />
       <button
         type="button"
         className="btn btn-primary"
+        disabled={Boolean(post.terms) && !agreed}
         onClick={() => {
           takeSparring(post.id, myTeam[1]);
           addScheduleItem({
@@ -245,6 +269,9 @@ function PostForm({
   const [date, setDate] = useState(days[0]);
   const [pickedHour, setHour] = useState(19);
   const [error, setError] = useState("");
+  const [listing, setListing] = useState(emptyListing);
+  const [listingErrors, setListingErrors] = useState<ListingErrors>({});
+  const validateListing = useListingValidation();
   const venue = venueById(venueId)!;
   const policy = usePaymentPolicy(venueId);
   const hours: number[] = [];
@@ -263,6 +290,12 @@ function PostForm({
       className="stack"
       onSubmit={(e) => {
         e.preventDefault();
+        const le = validateListing(listing, false);
+        setListingErrors(le);
+        if (Object.keys(le).length) {
+          setError(t("listing.fixAbove"));
+          return;
+        }
         const court = assignCourt(venueId, start, end);
         if (!court) {
           setError(t("sparring.noCourt"));
@@ -270,7 +303,8 @@ function PostForm({
         }
         const code = bookingCode();
         const id = `spm-${code}`;
-        addSparring({ id: code, venueId, courtId: court.id, start, end, team: myTeam });
+        addSparring({ id: code, venueId, courtId: court.id, start, end, team: myTeam, ...listingInfo(listing, { role: "player", id: myTeam[0] }) });
+        commitPhotos("sparring", code, listing);
         addScheduleItem({
           id,
           kind: "match",
@@ -310,6 +344,14 @@ function PostForm({
           })}
         </select>
       </div>
+      <ListingFields
+        value={listing}
+        onChange={setListing}
+        errors={listingErrors}
+        idPrefix="sp-listing"
+        titleRequired={false}
+        titlePlaceholder={t("listing.sparringTitlePlaceholder")}
+      />
       <p className="small">{t("sparring.postRule", { amount: formatIdr(share, locale) })}</p>
       {error ? (
         <p className="error-text" role="alert">

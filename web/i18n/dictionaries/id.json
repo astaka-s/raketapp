@@ -34,25 +34,32 @@
       "schedule": "Jadwal",
       "academy": "Akademi",
       "account": "Akun",
-      "competitions": "Kompetisi"
+      "competitions": "Kompetisi",
+      "people": "Teman"
     },
     "coach": {
       "today": "Hari ini",
       "availability": "Ketersediaan",
       "clinics": "Clinic",
       "classes": "Kelas",
-      "earnings": "Pendapatan"
+      "earnings": "Pendapatan",
+      "competitions": "Kompetisi",
+      "host": "Acara"
     },
     "academy": {
       "programs": "Program",
       "scheduling": "Penjadwalan",
-      "newProgram": "Program baru"
+      "newProgram": "Program baru",
+      "host": "Acara"
     },
     "venue": {
       "calendar": "Kalender",
       "roster": "Coach",
       "payouts": "Pencairan",
-      "paymentRules": "Aturan bayar"
+      "paymentRules": "Aturan bayar",
+      "photos": "Foto",
+      "venues": "Venue saya",
+      "host": "Acara"
     }
   },
   "states": {
@@ -282,7 +289,25 @@
     "ratingUpSmall": "Naik sedikit",
     "ratingDownSmall": "Turun sedikit",
     "awaitingScore": "Skor belum diisi",
-    "summary": "{a} lawan {b}, skor {score}, {result}"
+    "summary": "{a} lawan {b}, skor {score}, {result}",
+    "jumpLabel": "Bagian halaman Mabar",
+    "jump": {
+      "auto": "Cari otomatis",
+      "open": "Match terbuka",
+      "host": "Buka mabar",
+      "sparring": "Sparring",
+      "history": "Riwayat"
+    },
+    "windowName": {
+      "morning": "Pagi",
+      "afternoon": "Siang",
+      "evening": "Malam"
+    },
+    "windowHours": {
+      "morning": "07.00–12.00",
+      "afternoon": "12.00–17.00",
+      "evening": "17.00–22.00"
+    }
   },
   "score": {
     "title": "Isi skor",
@@ -885,7 +910,9 @@
     "change": "Ubah",
     "noAreaTitle": "Belum ada venue di area kamu",
     "noAreaBody": "Tidak ada venue di area yang dipilih saat ini. Ubah kota atau perlebar jarak di Akun.",
-    "changeLocation": "Ubah lokasi"
+    "changeLocation": "Ubah lokasi",
+    "areaRadiusShort": "dalam {km} km dari {city}.",
+    "areaCityShort": "di {city}."
   },
   "profilePhoto": {
     "sectionLabel": "Foto profil",
@@ -993,7 +1020,9 @@
     "joinWithPass": "Gabung pakai paket",
     "sessionBack": "Dibatalkan. Satu sesi kembali ke paket clinic kamu.",
     "sessionReturns": "Sesi kembali",
-    "sessionLost": "Sesi hangus"
+    "sessionLost": "Sesi hangus",
+    "sessionsN": "{n} sesi",
+    "eachSession": "{price} per sesi"
   },
   "reschedule": {
     "alreadyMoved": "Jadwal ini sudah pernah dipindah. Pindah jadwal hanya bisa sekali.",
@@ -1065,7 +1094,7 @@
   },
   "competitions": {
     "title": "Kompetisi",
-    "intro": "Klasemen dan jadwal kompetisi yang kamu ikuti.",
+    "intro": "Buat kompetisi, daftar, dan lihat klasemen.",
     "yourTeam": "Tim kamu: {team}",
     "rank": "Peringkat {rank} dari {total}",
     "next": "Berikutnya lawan {opponent}, {when}, lapangan {court}.",
@@ -1123,5 +1152,574 @@
     "saveAccount": "Simpan rekening",
     "accountPrivacy": "Setelah disimpan, hanya 4 angka terakhir yang ditampilkan.",
     "estimateLoss": "Perkiraan rugi {amount}"
+  },
+  "photos": {
+    "count": "{n} foto",
+    "nth": "{name}, foto {n} dari {total}",
+    "add": "Tambah foto",
+    "manage": "Foto ({n})",
+    "title": "Foto {name}",
+    "hint": "Foto pertama jadi sampul di kartu. Maksimal {max} foto.",
+    "cover": "Sampul",
+    "makeCover": "Jadikan sampul",
+    "makeCoverOf": "Jadikan foto {n} sampul",
+    "remove": "Hapus",
+    "removeOf": "Hapus foto {n}",
+    "coverSet": "Sampul diganti.",
+    "removed": "Foto dihapus.",
+    "added": "{n} foto ditambahkan.",
+    "addedSome": "{n} foto ditambahkan. Maksimal {max} foto, sisanya tidak diambil.",
+    "empty": "Belum ada foto.",
+    "pick": "Pilih foto",
+    "camera": "Ambil foto",
+    "full": "Sudah {max} foto. Hapus satu untuk menambah.",
+    "processing": "Memproses foto…",
+    "storageFull": "Foto gagal disimpan. Hapus foto lain, lalu coba lagi.",
+    "notImage": "File ini bukan foto. Pilih file JPG atau PNG.",
+    "readFailed": "Foto tidak bisa dibuka. Coba foto lain.",
+    "pageTitle": "Foto venue dan lapangan",
+    "venueHeading": "Foto venue dan lapangan",
+    "venueIntro": "Foto pertama tiap venue jadi sampul di daftar Pesan lapangan. Foto lapangan tampil di halaman venue.",
+    "courtsHeading": "Foto lapangan",
+    "academyHeading": "Foto akademi",
+    "academyIntro": "Tampil di halaman Akademi pemain."
+  },
+  "hostMabar": {
+    "open": "Buka mabar",
+    "title": "Buka mabar",
+    "yours": "Mabar kamu",
+    "cardTitle": "Mabar di {venue}",
+    "cancel": "Batalkan mabar",
+    "type": "Jenis match",
+    "rule": "Lapangan langsung dipesan atas nama kamu. Pemain dengan rating {min}–{max} bisa gabung. Kamu bayar {amount}, tiga pemain lain bayar bagian mereka saat gabung.",
+    "pay": "Bayar {amount} dan buka mabar",
+    "ticket": "Mabar yang kamu buka",
+    "done": "Mabar dibuka di {venue}, Lapangan {court}. Tambahkan foto supaya pemain lain tertarik gabung.",
+    "heading": "Buka mabar",
+    "intro": "Pesan lapangan dulu, lalu 3 pemain dengan rating mirip gabung.",
+    "none": "Belum ada mabar yang kamu buka.",
+    "price": "Harga per pemain (Rp)",
+    "priceHint": "Sewa lapangan {court}. Dibagi rata 4 pemain: {share}.",
+    "shortfall": "Harga ini belum menutup sewa lapangan. Kurang {amount}, ditanggung penyelenggara.",
+    "ruleHost": "Lapangan dipesan atas nama kamu sekarang ({court}). Empat pemain bayar harga yang kamu pasang saat gabung.",
+    "payHost": "Bayar lapangan {amount} dan buka mabar",
+    "doneHost": "Mabar dibuka di {venue}, Lapangan {court}. Pemain bisa gabung dari Match terbuka.",
+    "joinTitle": "Gabung mabar",
+    "errors": {
+      "price": "Isi harga dalam rupiah, tanpa titik."
+    }
+  },
+  "cm": {
+    "mine": "Kompetisi yang kamu kelola",
+    "create": "Buat kompetisi",
+    "mineEmptyTitle": "Belum ada kompetisi yang kamu kelola",
+    "mineEmptyBody": "Buat turnamen untuk teman, member clinic atau komunitas kamu. Undian dan jadwal dibuat otomatis.",
+    "openTitle": "Pendaftaran dibuka",
+    "openEmptyTitle": "Belum ada kompetisi yang buka pendaftaran",
+    "openEmptyBody": "Kompetisi dari coach dan pemain lain muncul di sini.",
+    "by": "oleh {name}",
+    "registered": "Kamu terdaftar",
+    "free": "Gratis",
+    "ratingRange": "rating {min}–{max}",
+    "openCard": "Lihat",
+    "entryCount": {
+      "team": "{n} dari {max} tim",
+      "individual": "{n} dari {max} pemain"
+    },
+    "feePer": {
+      "team": "{amount} per tim",
+      "individual": "{amount} per pemain"
+    },
+    "status": {
+      "registration": "Pendaftaran",
+      "running": "Berjalan",
+      "finished": "Selesai"
+    },
+    "format": {
+      "groups": "Grup lalu gugur",
+      "knockout": "Sistem gugur",
+      "league": "Liga"
+    },
+    "formatHint": {
+      "groups": "Tim dibagi ke grup dan saling bertemu. Peringkat teratas tiap grup lanjut ke babak gugur sampai final.",
+      "knockout": "Kalah sekali langsung tersingkir. Unggulan teratas dapat bye kalau jumlah tim tidak pas.",
+      "league": "Semua tim bertemu satu kali. Juara ditentukan dari klasemen."
+    },
+    "entryMode": {
+      "team": "Daftar berpasangan",
+      "individual": "Daftar sendiri"
+    },
+    "entryModeHint": {
+      "team": "Pemain mendaftar bersama pasangannya.",
+      "individual": "Pemain mendaftar sendiri. Saat undian, yang terkuat dipasangkan dengan yang terlemah supaya tim seimbang."
+    },
+    "sets": {
+      "one": "1 set",
+      "best3": "Best of 3"
+    },
+    "f": {
+      "name": "Nama kompetisi",
+      "namePlaceholder": "Contoh: Turnamen Akhir Pekan Kemang",
+      "entryMode": "Cara daftar",
+      "format": "Format",
+      "groups": "Jumlah grup",
+      "groupsN": "{n} grup",
+      "advance": "Lolos dari tiap grup",
+      "advanceN": "{n} tim teratas",
+      "third": "Ada perebutan juara 3",
+      "sets": "Panjang match",
+      "ratingMin": "Rating minimal",
+      "ratingMax": "Rating maksimal",
+      "noLimit": "Tanpa batas",
+      "max": {
+        "team": "Maksimal tim",
+        "individual": "Maksimal pemain"
+      },
+      "fee": {
+        "team": "Biaya daftar per tim (Rp)",
+        "individual": "Biaya daftar per pemain (Rp)"
+      },
+      "feeHint": "Isi 0 kalau gratis.",
+      "start": "Tanggal mulai",
+      "startHour": "Jam mulai",
+      "minutes": "Durasi per match",
+      "courts": "Lapangan dipakai bersamaan",
+      "scheduleHint": "Jadwal dan lapangan dibuat saat undian, dari lapangan yang masih kosong. Match berikutnya lanjut ke hari setelahnya kalau tidak muat.",
+      "submit": "Buat dan buka pendaftaran"
+    },
+    "errors": {
+      "name": "Nama 3 sampai 60 huruf.",
+      "fee": "Isi biaya dalam rupiah, tanpa titik. 0 kalau gratis.",
+      "rating": "Rating minimal tidak boleh lebih tinggi dari maksimal.",
+      "max": "Format ini butuh paling sedikit {n} peserta.",
+      "guest": "Tulis nama pemain tamu.",
+      "pick": "Pilih {n} pemain yang berbeda."
+    },
+    "newTitle": "Buat kompetisi",
+    "newIntro": "Atur format, biaya dan jadwal. Undian dibuat setelah pendaftaran ditutup.",
+    "coachTitle": "Kompetisi",
+    "coachIntro": "Turnamen yang kamu kelola untuk member dan pemain di venue kamu.",
+    "notFoundTitle": "Kompetisi tidak ditemukan",
+    "notFoundBody": "Mungkin sudah dihapus oleh penyelenggara.",
+    "back": "← Semua kompetisi",
+    "bye": "Bye",
+    "tbd": "Menunggu",
+    "champion": "Juara",
+    "championSoFar": "Juara (menunggu perebutan juara 3)",
+    "stage": {
+      "round": "Putaran {n}",
+      "group": "Grup {g}",
+      "third": "Perebutan juara 3",
+      "final": "Final",
+      "semi": "Semifinal",
+      "quarter": "Perempat final",
+      "last": "Babak {n} besar"
+    },
+    "src": {
+      "group": "Peringkat {place} Grup {g}",
+      "winner": "Pemenang #{n}",
+      "loser": "Yang kalah di #{n}"
+    },
+    "admin": "Kelola",
+    "income": "Biaya daftar masuk",
+    "courtCost": "Sewa lapangan",
+    "afterDraw": "Dihitung setelah undian",
+    "balance": "Sisa untuk hadiah dan operasional",
+    "drawHint": "Undian menutup pendaftaran, membagi grup atau bagan sesuai rating, lalu memesan lapangan untuk semua match. Butuh paling sedikit {n} peserta.",
+    "draw": "Tutup pendaftaran dan undi",
+    "delete": "Hapus kompetisi",
+    "finish": "Tandai selesai",
+    "drawn": "Undian selesai. Semua match sudah dapat jadwal dan lapangan.",
+    "drawnSome": "Undian selesai. {n} match belum dapat lapangan; atur manual dengan venue.",
+    "drawErrors": {
+      "too_few": "Peserta belum cukup. Butuh paling sedikit {n}.",
+      "groups_too_small": "Peserta belum cukup untuk format grup. Butuh paling sedikit {n}.",
+      "odd_players": "Jumlah pemain harus genap supaya bisa dipasangkan.",
+      "too_many": "Peserta melebihi batas. Hapus yang tidak jadi ikut."
+    },
+    "copyLink": "Salin link daftar",
+    "copied": "Link tersalin",
+    "addEntry": "Tambah peserta",
+    "enter": "Daftar",
+    "full": "Penuh",
+    "enterTitle": "Daftar {name}",
+    "ratingRule": "Terbuka untuk rating {min}–{max}. Rating kamu {mine}.",
+    "noEntriesTitle": "Belum ada peserta",
+    "noEntriesBody": "Bagikan link daftar ke pemain, atau tambahkan peserta sendiri.",
+    "avgRating": "Rating rata-rata {rating}",
+    "noRating": "Belum punya rating",
+    "guest": "Tamu",
+    "paid": "Lunas",
+    "unpaid": "Belum bayar",
+    "withdraw": "Batal ikut",
+    "removeEntry": "Hapus",
+    "refundHint": "Batal ikut sebelum undian, biaya daftar kembali penuh.",
+    "teamRating": "Rating tim",
+    "notEligible": "Rating di luar batas kompetisi ini.",
+    "payEnter": "Bayar {amount} dan daftar",
+    "playerN": "Pemain {n}",
+    "choose": "Pilih pemain",
+    "guestOption": "Pemain tamu (belum pakai aplikasi)",
+    "guestName": "Nama pemain tamu",
+    "paidCash": "Sudah bayar {amount} langsung ke kamu",
+    "table": "Klasemen",
+    "advances": "lolos",
+    "advancesShort": "Lolos",
+    "bracket": "Bagan",
+    "schedule": "Jadwal match",
+    "noSlot": "Belum dapat lapangan",
+    "enterScore": "Isi skor",
+    "editScore": "Ubah skor",
+    "wo": "WO",
+    "tiebreakRule": "Klasemen: menang 3 poin. Kalau sama, dilihat selisih set, selisih game, hasil saat bertemu, lalu unggulan.",
+    "scoreTitle": "Isi skor",
+    "saveScore": "Simpan skor",
+    "woTitle": "Menang WO",
+    "woHint": "Pakai kalau satu tim tidak datang atau mundur.",
+    "woWin": "{team} menang WO",
+    "scoreRules": {
+      "one": "Satu set: 6-4 atau lebih jauh, 7-5, atau 7-6 dengan tiebreak.",
+      "best3": "Best of 3: set ketiga hanya dimainkan kalau skor 1-1 set."
+    },
+    "scoreErrors": {
+      "incomplete": "Isi jumlah game kedua tim.",
+      "not_finished": "Skor ini bukan akhir set. Set selesai di 6-4 atau lebih jauh, 7-5, atau 7-6.",
+      "needs_tiebreak": "Skor 7-6 butuh skor tiebreak.",
+      "invalid_tiebreak": "Tiebreak dimenangkan di 7 poin dengan selisih minimal 2.",
+      "too_many_games": "Satu set maksimal 7 game.",
+      "no_winner": "Belum ada pemenang. Tambahkan set ketiga.",
+      "extra_set": "Ada set yang tidak perlu dimainkan. Hapus set terakhir."
+    },
+    "shortfall": "Kurang untuk sewa lapangan"
+  },
+  "start": {
+    "button": "Mulai",
+    "back": "Kembali",
+    "title": {
+      "player": "Mau main apa?",
+      "coach": "Mau buka apa?",
+      "academy": "Mau atur apa?",
+      "venue": "Mau atur apa?"
+    },
+    "choice": {
+      "mabar": {
+        "title": "Mabar",
+        "body": "Main bareng 3 pemain dengan rating mirip."
+      },
+      "book": {
+        "title": "Pesan lapangan",
+        "body": "Pilih tanggal, jam dan venue."
+      },
+      "clinic": {
+        "title": "Gabung clinic",
+        "body": "Sesi latihan sekali datang bareng coach."
+      },
+      "class": {
+        "title": "Gabung kelas",
+        "body": "Kelas rutin tiap minggu sesuai level kamu."
+      },
+      "sparring": {
+        "title": "Sparring",
+        "body": "Kamu dan pasangan lawan pasangan lain."
+      },
+      "tournament": {
+        "title": "Turnamen",
+        "body": "Daftar turnamen atau bikin sendiri."
+      },
+      "openClinic": {
+        "title": "Buka clinic",
+        "body": "Pesan lapangan, atur kursi, lalu undang pemain."
+      },
+      "openClass": {
+        "title": "Buka kelas rutin",
+        "body": "Jadwal mingguan untuk satu level."
+      },
+      "coachTournament": {
+        "title": "Buat turnamen",
+        "body": "Grup, gugur atau liga, jadwal dibuat otomatis."
+      },
+      "openProgram": {
+        "title": "Buka program kelas",
+        "body": "Program baru untuk akademi."
+      },
+      "fillClasses": {
+        "title": "Susun kelas dari daftar tunggu",
+        "body": "Kelompokkan atlet yang menunggu ke kelas baru."
+      },
+      "venueCalendar": {
+        "title": "Kalender lapangan",
+        "body": "Lihat dan atur pemakaian lapangan."
+      },
+      "venuePhotos": {
+        "title": "Foto venue",
+        "body": "Tambah foto venue dan tiap lapangan."
+      },
+      "registerVenue": {
+        "title": "Daftarkan venue",
+        "body": "Data venue, lapangan dan titik di Google Maps."
+      },
+      "hostMabar": {
+        "title": "Buka mabar",
+        "body": "Pesan lapangan, pasang harga dan buka untuk 4 pemain."
+      }
+    },
+    "sub": {
+      "auto": {
+        "title": "Cari 3 pemain otomatis",
+        "body": "Pilih venue dan waktu, sistem carikan lawan seimbang."
+      },
+      "joinOpen": {
+        "title": "Gabung match terbuka",
+        "body": "Lihat match yang masih kurang pemain."
+      },
+      "host": {
+        "title": "Buka mabar sendiri",
+        "body": "Pesan lapangan sekarang, pemain lain gabung."
+      },
+      "acceptSparring": {
+        "title": "Terima tantangan",
+        "body": "Pasangan lain sudah pesan lapangan, tinggal lawan."
+      },
+      "postSparring": {
+        "title": "Pasang sparring",
+        "body": "Pesan lapangan dan tunggu pasangan lawan."
+      },
+      "enterTournament": {
+        "title": "Daftar turnamen",
+        "body": "Turnamen yang masih buka pendaftaran."
+      },
+      "createTournament": {
+        "title": "Buat turnamen",
+        "body": "Atur format, biaya dan jadwal."
+      }
+    },
+    "dragHint": "Ketuk untuk mulai. Geser untuk memindahkan tombol.",
+    "resetPosition": "Kembalikan tombol Mulai ke pojok kanan bawah"
+  },
+  "social": {
+    "title": "Teman",
+    "intro": "Ikuti pemain dan coach untuk lihat kapan mereka main, latihan atau ikut turnamen.",
+    "tabsLabel": "Daftar teman",
+    "tab": {
+      "find": "Cari",
+      "following": "Mengikuti ({n})",
+      "followers": "Pengikut ({n})"
+    },
+    "findTitle": "Cari pemain dan coach",
+    "search": "Nama",
+    "searchPlaceholder": "Cari nama",
+    "noResults": "Tidak ada yang bernama \"{q}\".",
+    "suggested": "Mungkin kamu kenal",
+    "reason": {
+      "playedWith": "Pernah main bareng",
+      "followsYou": "Mengikuti kamu",
+      "sameVenue": "Main di venue yang sama",
+      "coachAtVenue": "Coach di venue kamu"
+    },
+    "empty": {
+      "following": {
+        "title": "Kamu belum mengikuti siapa pun",
+        "body": "Ikuti teman main atau coach supaya jadwal mereka muncul di Beranda."
+      },
+      "followers": {
+        "title": "Belum ada pengikut",
+        "body": "Pemain yang main bareng kamu bisa mengikuti kamu dari profilmu."
+      }
+    },
+    "follow": "Ikuti",
+    "followBack": "Ikuti balik",
+    "following": "Mengikuti",
+    "followName": "Ikuti {name}",
+    "unfollowName": "Berhenti mengikuti {name}",
+    "followsYou": "Mengikuti kamu",
+    "followersWord": "pengikut",
+    "followingWord": "mengikuti",
+    "coach": "Coach",
+    "player": "Pemain",
+    "feedTitle": "Dari yang kamu ikuti",
+    "feedEmptyTitle": "Belum ada aktivitas",
+    "feedEmptyBody": "Jadwal main, sparring, clinic dan turnamen dari orang yang kamu ikuti muncul di sini.",
+    "findPeople": "Cari teman",
+    "see": "Lihat",
+    "activity": {
+      "openMatch": "ikut match terbuka, masih ada tempat",
+      "sparring": "pasang sparring, cari pasangan lawan",
+      "clinicHost": "buka clinic",
+      "clinicJoin": "ikut clinic",
+      "competition": "ikut {name}"
+    },
+    "back": "← Teman",
+    "side": "Posisi",
+    "plays": "Biasa main di",
+    "specialities": "Keahlian",
+    "teaches": "Mengajar di",
+    "seeClasses": "Lihat kelasnya",
+    "upcoming": "Jadwal mendatang",
+    "together": "Pernah main bareng kamu",
+    "asPartner": "Satu tim",
+    "asOpponent": "Jadi lawan"
+  },
+  "maps": {
+    "frameTitle": "Peta lokasi {name}",
+    "directions": "Petunjuk arah",
+    "open": "Buka di Google Maps",
+    "newTab": "(buka tab baru)",
+    "location": "Lokasi",
+    "pickLabel": "Link Google Maps atau koordinat",
+    "pickHint": "Di Google Maps, tekan lama titik venue lalu salin koordinatnya, atau salin link lengkap dari bilah alamat.",
+    "shortLink": "Link pendek maps.app.goo.gl tidak berisi koordinat. Buka link itu, lalu salin link lengkap dari bilah alamat.",
+    "unreadable": "Lokasi belum terbaca. Tempel koordinat seperti -6.2607, 106.8137.",
+    "outsideIndonesia": "Titik ini di luar Indonesia. Cek lagi, mungkin angka lintang dan bujur tertukar.",
+    "useMine": "Pakai lokasi saya sekarang",
+    "noGeo": "Perangkat ini tidak bisa membaca lokasi.",
+    "locating": "Membaca lokasi…",
+    "geoDenied": "Izin lokasi ditolak. Tempel koordinat dari Google Maps.",
+    "preview": "titik yang dipilih",
+    "register": "Daftarkan venue baru",
+    "applications": "Menunggu verifikasi",
+    "pending": "Menunggu verifikasi",
+    "appSummary": "{courts} lapangan {type} · buka {open}.00–{close}.00 · {offPeak} off-peak, {peak} peak per jam",
+    "withdraw": "Batalkan pendaftaran",
+    "editTitle": "Lokasi {name}",
+    "courtCount": "{n} lapangan",
+    "edit": "Ubah lokasi",
+    "address": "Alamat lengkap",
+    "save": "Simpan lokasi",
+    "errors": {
+      "address": "Tulis alamat lengkap venue.",
+      "location": "Pilih titik lokasi di peta.",
+      "name": "Nama venue minimal 3 huruf.",
+      "courts": "Isi jumlah lapangan, 1 sampai 30.",
+      "hours": "Jam tutup harus setelah jam buka.",
+      "price": "Isi harga sewa per jam dalam rupiah.",
+      "peakLower": "Harga peak tidak boleh lebih murah dari off-peak."
+    },
+    "submittedTitle": "Pendaftaran venue terkirim",
+    "submittedBody": "Tim RaketAcademy mengecek data dan lokasi venue. Setelah disetujui, venue muncul di Pesan lapangan.",
+    "backToVenues": "Kembali ke Venue saya",
+    "name": "Nama venue",
+    "pinLegend": "Titik lokasi",
+    "courts": "Jumlah lapangan",
+    "courtType": "Jenis lapangan",
+    "opens": "Jam buka",
+    "closes": "Jam tutup",
+    "offPeak": "Harga off-peak per jam (Rp)",
+    "peak": "Harga peak per jam (Rp)",
+    "reviewHint": "Venue baru dicek dulu sebelum tampil ke pemain.",
+    "submit": "Kirim pendaftaran",
+    "myTitle": "Venue saya",
+    "myIntro": "Lokasi venue yang tampil ke pemain, dan pendaftaran venue baru.",
+    "registerTitle": "Daftarkan venue",
+    "registerIntro": "Isi data venue dan pasang titiknya di Google Maps."
+  },
+  "listing": {
+    "legend": "Info untuk pemain",
+    "title": "Judul",
+    "description": "Deskripsi",
+    "descriptionPlaceholder": "Apa yang dilatih atau dimainkan, untuk siapa, dan apa yang perlu dibawa.",
+    "photos": "Foto",
+    "photoN": "Foto {n}",
+    "photosHint": "Foto pertama jadi banner. Maksimal {max} foto.",
+    "terms": "Syarat dan ketentuan",
+    "termsPlaceholder": "Contoh: datang 15 menit sebelum mulai, bawa raket sendiri, tidak ada refund kalau tidak datang.",
+    "termsHint": "Pemain harus setuju sebelum bayar. Kosongkan kalau tidak ada.",
+    "errors": {
+      "title": "Judul 3 sampai {max} huruf.",
+      "long": "Maksimal {max} huruf.",
+      "coach": "Pilih coach yang memimpin clinic."
+    },
+    "fixAbove": "Cek lagi info untuk pemain di atas.",
+    "academyName": "Akademi RaketAcademy",
+    "venueHost": "Pemilik venue",
+    "hostedBy": "Dibuka oleh {name}",
+    "termsShow": "Syarat dan ketentuan",
+    "termsFromHost": "Syarat dari penyelenggara",
+    "agree": "Saya sudah membaca dan setuju dengan syarat ini",
+    "coach": "Coach",
+    "clinicTitlePlaceholder": "Contoh: Clinic Víbora Sabtu Pagi",
+    "mabarTitlePlaceholder": "Contoh: Mabar Santai Jumat Malam",
+    "titleOptional": "Judul (boleh kosong)",
+    "practical": "Info praktis",
+    "practicalHint": "Jawab yang biasanya ditanya pemain. Kosongkan yang tidak perlu.",
+    "rackets": "Raket",
+    "racket": {
+      "provided": "Disediakan",
+      "rent": "Sewa di venue",
+      "bring": "Bawa sendiri"
+    },
+    "balls": "Bola",
+    "ball": {
+      "provided": "Disediakan",
+      "bring": "Bawa sendiri"
+    },
+    "rain": "Kalau hujan sebelum main",
+    "rainPlan": {
+      "indoor": "Pindah ke lapangan indoor",
+      "reschedule": "Jadwal ulang, gratis",
+      "refund": "Uang kembali penuh",
+      "credit": "Jadi saldo untuk main lagi"
+    },
+    "rainNote": "Catatan soal hujan",
+    "rainNotePlaceholder": "Contoh: kalau hujan di tengah main, sisa waktu diganti minggu depan.",
+    "parking": "Parkir",
+    "parkingPlaceholder": "Contoh: mobil di basement, gratis 2 jam. Motor di samping gedung.",
+    "arrive": "Datang",
+    "arriveBefore": "{n} menit sebelum mulai",
+    "bring": "Yang perlu dibawa",
+    "bringPlaceholder": "Contoh: sepatu padel, air minum, handuk",
+    "notSaid": "Tidak diisi",
+    "racketFact": {
+      "provided": "Raket disediakan",
+      "rent": "Raket bisa sewa",
+      "bring": "Bawa raket sendiri"
+    },
+    "ballFact": {
+      "provided": "Bola disediakan",
+      "bring": "Bawa bola sendiri"
+    },
+    "rainFact": {
+      "indoor": "Hujan: pindah indoor",
+      "reschedule": "Hujan: jadwal ulang",
+      "refund": "Hujan: uang kembali",
+      "credit": "Hujan: jadi saldo"
+    },
+    "moreInfo": "Info lengkap",
+    "sparringTitlePlaceholder": "Contoh: Sparring Sabtu pagi, main 2 set",
+    "rainShort": "Kalau hujan"
+  },
+  "host": {
+    "title": "Acara",
+    "intro": "Mabar, clinic dan kelas yang kamu buka untuk pemain.",
+    "create": {
+      "mabar": "Buka mabar",
+      "clinic": "Buka clinic",
+      "class": "Buka kelas"
+    },
+    "mabar": "Mabar",
+    "clinics": "Clinic",
+    "classes": "Kelas",
+    "emptyTitle": "Belum ada",
+    "emptyMabar": "Mabar yang kamu buka muncul di daftar Match terbuka pemain.",
+    "emptyClinic": "Clinic yang kamu buka muncul di Akademi pemain.",
+    "emptyClass": "Kelas rutin yang kamu buka muncul di Akademi pemain.",
+    "newMabar": "Buka mabar",
+    "newMabarIntro": "Pesan lapangan dan buka untuk 4 pemain.",
+    "newClinic": "Buka clinic",
+    "newClinicIntro": "Pilih coach, pesan lapangan dan atur kursi.",
+    "newClass": "Buka kelas rutin",
+    "newClassIntro": "Kelas mingguan dengan coach di venue kamu."
+  },
+  "filters": {
+    "label": "Filter",
+    "reset": "Reset",
+    "all": "Semua",
+    "venue": "Venue",
+    "removeCoach": "Hapus filter {coach}",
+    "count": "{n} clinic",
+    "countClasses": "{n} kelas",
+    "countCoaches": "{n} coach",
+    "countOne": "{n} clinic",
+    "countClassesOne": "{n} kelas",
+    "countCoachesOne": "{n} coach"
   }
 }

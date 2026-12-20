@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useMyArea } from "@/lib/store";
 import { AreaNote } from "./area-note";
 import { useI18n } from "@/i18n/client";
+import { PhotoCover } from "./entity-photos";
 import {
   PROTOTYPE_NOW,
   addMinutes,
@@ -77,9 +78,9 @@ export function BookSearch() {
         </fieldset>
         <fieldset className="stack-sm">
           <legend>{t("book.duration")}</legend>
-          <div className="chips">
+          <div className="segmented segmented-full">
             {DURATIONS.map((d) => (
-              <button key={d} type="button" className="chip" aria-pressed={d === minutes} onClick={() => setMinutes(d)}>
+              <button key={d} type="button" aria-pressed={d === minutes} onClick={() => setMinutes(d)}>
                 {t("common.minutes", { n: d })}
               </button>
             ))}
@@ -143,6 +144,7 @@ export function BookSearch() {
           <ul className="list">
             {results.map(({ venue, starts }) => (
               <li key={venue.id} className="stack-sm">
+                <PhotoCover kind="venue" refId={venue.id} alt={venue.name} />
                 <div className="row-between">
                   <div>
                     <h3 className="h2">{venue.name}</h3>

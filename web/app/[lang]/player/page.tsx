@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FollowingFeed } from "@/components/social";
 import { getI18n } from "@/i18n/server";
 import { ME, myMatches, myRecord, playerById, venueById } from "@/lib/data";
 import { formatDay, formatPercent, formatRating } from "@/lib/format";
@@ -121,6 +122,16 @@ export default async function PlayerHome({ params }: PageProps<"/[lang]/player">
             <Link href={`/${locale}/player/schedule`}>{t("player.home.allSchedule")}</Link>
           </div>
           <ScheduleCalendar />
+        </section>
+
+        <section className="stack" aria-labelledby="feed-heading">
+          <div className="row-between">
+            <h2 id="feed-heading" className="h2">
+              {t("social.feedTitle")}
+            </h2>
+            <Link href={`/${locale}/player/people`}>{t("social.findPeople")}</Link>
+          </div>
+          <FollowingFeed />
         </section>
       </div>
     </div>

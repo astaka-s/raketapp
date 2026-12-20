@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "@/i18n/client";
+import { PhotoButton, PhotoCover } from "./entity-photos";
 import { COACH_ME, courtById, programs, venueById } from "@/lib/data";
 import { formatDay, formatIdr } from "@/lib/format";
 import { useAddedPrograms } from "@/lib/store";
@@ -46,6 +47,7 @@ export function CoachClasses() {
             return (
               <li key={p.id} className="clinic-row">
                 <div className="stack-sm">
+                  <PhotoCover kind="program" refId={p.id} alt={p.name} />
                   <p className="label muted">
                     {t(`levels.${p.level}`)} · {t(`programs.ages.${p.ageGroup}`)}
                   </p>
@@ -67,6 +69,7 @@ export function CoachClasses() {
                 <div className="clinic-action">
                   <p className="num">{t("coachClasses.enrolled", { n: p.enrolled, cap: p.capacity })}</p>
                   <p className="small muted">{formatIdr(p.fee, locale)}</p>
+                  <PhotoButton kind="program" refId={p.id} label={p.name} />
                 </div>
               </li>
             );

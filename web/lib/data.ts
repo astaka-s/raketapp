@@ -80,7 +80,40 @@ export interface Coach {
   availability: Array<{ venueId: string; weekday: number; startHour: number; endHour: number }>;
 }
 
-export interface Program {
+/** Who opened an activity: a player, coach, the academy (club manager) or a venue owner. */
+export interface Host {
+  role: "player" | "coach" | "academy" | "venue";
+  id: string;
+}
+
+/** Practical answers players ask before joining. Every field is optional: unset means the host did not say. */
+export const RACKET_INFO = ["provided", "rent", "bring"] as const;
+export const BALL_INFO = ["provided", "bring"] as const;
+export const RAIN_PLANS = ["indoor", "reschedule", "refund", "credit"] as const;
+export const ARRIVE_MINUTES = [10, 15, 30] as const;
+export interface PracticalInfo {
+  rackets?: (typeof RACKET_INFO)[number];
+  balls?: (typeof BALL_INFO)[number];
+  /** What happens if it rains before the start. */
+  rain?: (typeof RAIN_PLANS)[number];
+  /** Anything else about rain, such as rain during play. */
+  rainNote?: string;
+  parking?: string;
+  /** Minutes before the start that players should arrive. */
+  arriveMinutes?: number;
+  bring?: string;
+}
+
+/** What the host writes about a class, clinic, mabar or sparring. Photos live in the photo store. */
+export interface ListingInfo {
+  title?: string;
+  description?: string;
+  terms?: string;
+  host?: Host;
+  details?: PracticalInfo;
+}
+
+export interface Program extends ListingInfo {
   id: string;
   name: string;
   level: LevelId;
@@ -135,6 +168,8 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
 
 /** The venues the sample owner manages (Venue C belongs to someone else). */
 export const OWNED_VENUE_IDS = ["a", "b"];
+/** The one academy this app runs; photos and settings hang off this id. */
+export const ACADEMY_ID = "main";
 
 export const venues: Venue[] = [
   {
@@ -275,6 +310,7 @@ export const programs: Program[] = [
   {
     id: "silver-evening",
     name: "Silver Selasa & Kamis",
+    details: { rackets: "rent", balls: "provided", rain: "indoor", parking: "Parkir mobil di basement Venue A.", arriveMinutes: 10 },
     level: "silver",
     ageGroup: "adult",
     venueId: "a",
@@ -388,7 +424,7 @@ const fixedReservations: Reservation[] = [
  * then fills by inviting players or letting them join. Different from mabar,
  * which players host. The coach sets the seat count when creating it.
  */
-export interface Clinic {
+export interface Clinic extends ListingInfo {
   id: string;
   coachId: string;
   venueId: string;
@@ -406,7 +442,10 @@ export interface Clinic {
 }
 
 export const clinics: Clinic[] = [
-  { id: "c-1", coachId: "arif", venueId: "a", courtId: "a1", start: "2026-12-24T11:00:00Z", end: "2026-12-24T12:30:00Z", seats: 4, feePerPlayer: 200_000, level: "bronze", focus: "bandeja", joined: ["bayu", "tara"] },
+  { id: "c-1", coachId: "arif", venueId: "a", courtId: "a1", start: "2026-12-24T11:00:00Z", end: "2026-12-24T12:30:00Z", seats: 4, feePerPlayer: 200_000, level: "bronze", focus: "bandeja", joined: ["bayu", "tara"],
+    description: "Latihan bandeja dari posisi net: footwork, titik pukul, lalu drill berpasangan.",
+    details: { rackets: "provided", balls: "provided", rain: "indoor", arriveMinutes: 15, bring: "Sepatu padel dan air minum" },
+  },
   { id: "c-2", coachId: "maya", venueId: "b", courtId: "b2", start: "2026-12-24T09:00:00Z", end: "2026-12-24T10:30:00Z", seats: 6, feePerPlayer: 175_000, level: "silver", focus: "vibora", joined: ["sari", "adit", "fajar", "gilang", "yoga", "dimas"] },
   { id: "c-3", coachId: "maya", venueId: "a", courtId: "a3", start: "2026-12-23T10:00:00Z", end: "2026-12-23T11:30:00Z", seats: 4, feePerPlayer: 225_000, level: "silver", focus: "positioning", joined: ["nadia"] },
   { id: "c-4", coachId: "rendy", venueId: "c", courtId: "c1", start: "2026-12-26T00:00:00Z", end: "2026-12-26T01:30:00Z", seats: 8, feePerPlayer: 150_000, focus: "serve", joined: ["intan", "putri", "tara"] },

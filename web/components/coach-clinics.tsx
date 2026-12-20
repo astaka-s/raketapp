@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
+import { PhotoButton, PhotoCover } from "./entity-photos";
 import { COACH_ME, PROTOTYPE_NOW, courtById, players, playerById, venueById, type Clinic } from "@/lib/data";
 import { formatDay, formatTime, formatTzName } from "@/lib/format";
 import { saveInvites, useClinics, useInvites } from "@/lib/store";
@@ -63,11 +64,13 @@ export function CoachClinics() {
             return (
               <li key={c.id} className="clinic-row">
                 <div className="stack-sm">
+                  <PhotoCover kind="clinic" refId={c.id} alt={t(`skills.${c.focus}`)} />
                   <p className="num" style={{ fontSize: "1.2rem" }}>
                     {formatDay(c.start, venue.timezone, locale)}, {formatTime(c.start, venue.timezone, locale)}–
                     {formatTime(c.end, venue.timezone, locale)} {formatTzName(venue.timezone, locale)}
                   </p>
-                  <h3 className="h3">
+                  {c.title ? <h3 className="h3">{c.title}</h3> : null}
+                  <h3 className={c.title ? "small" : "h3"}>
                     {t(`skills.${c.focus}`)} · {c.level ? t("clinic.forLevel", { level: t(`levels.${c.level}`) }) : t("clinic.anyLevel")}
                   </h3>
                   <p className="small muted">
@@ -93,6 +96,7 @@ export function CoachClinics() {
                   <button type="button" className="btn btn-ghost btn-small" onClick={() => copyLink(c)}>
                     {t("clinic.copyLink")}
                   </button>
+                  <PhotoButton kind="clinic" refId={c.id} label={`${t(`skills.${c.focus}`)}, ${formatDay(c.start, venue.timezone, locale)}`} />
                 </div>
               </li>
             );
