@@ -24,15 +24,15 @@ export default async function AcademyHome({ params }: PageProps<"/[lang]/player/
   const last = myRecord.assessments.at(-1)!;
 
   return (
-    <div className="page stack-xl">
+    <div className="page stack-lg">
       <div className="page-head" style={{ marginBottom: 0 }}>
         <div>
           <h1 className="display">{t("playerAcademy.title")}</h1>
           <p className="muted">{t("playerAcademy.intro")}</p>
         </div>
       </div>
-      <PhotoGallery kind="academy" refId={ACADEMY_ID} label={t("photos.academyHeading")} />
       <AcademyTabs current="overview" locale={locale} t={t} />
+      <PhotoGallery kind="academy" refId={ACADEMY_ID} label={t("photos.academyHeading")} />
 
       <div className="split">
         <section className="court stack" aria-labelledby="status-heading">
@@ -88,7 +88,7 @@ export default async function AcademyHome({ params }: PageProps<"/[lang]/player/
         </section>
       </div>
 
-      <section className="stack" aria-labelledby="coach-heading">
+      <section className="panel stack" aria-labelledby="coach-heading">
         <div className="stack-sm">
           <h2 id="coach-heading" className="h2">
             {t("playerAcademy.coachTitle")}

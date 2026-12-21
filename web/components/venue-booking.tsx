@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import {
   PROTOTYPE_NOW,
@@ -42,8 +42,19 @@ export function VenueBooking({ venue }: { venue: Venue }) {
 
   const [date, setDate] = useState(initialDate);
   const [minutes, setMinutes] = useState(initialMinutes);
-  const [selected, setSelected] = useState<Selection | null>(null);
+  // A start time picked on the search page arrives as ?hour= and is preselected.
+  const linkedHour = Number(params.get("hour"));
+  const [selected, setSelected] = useState<Selection | null>(
+    Number.isInteger(linkedHour) && linkedHour >= venue.openHour && linkedHour < venue.closeHour && params.get("hour") ? { hour: linkedHour } : null,
+  );
   const [rawStage, setStage] = useState<Stage>("pick");
+  const linked = selected !== null && params.get("hour") !== null;
+  // Coming from a time on the search page: go straight to the checkout for it.
+  useEffect(() => {
+    if (linked) document.getElementById("checkout-heading")?.scrollIntoView({ block: "start" });
+    // Only on arrival; later picks on this page don't scroll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [holdUntil, setHoldUntil] = useState(0);
   const [split, setSplit] = useState(false);
   const [method, setMethod] = useState<(typeof PAY_METHODS)[number]>("qris");

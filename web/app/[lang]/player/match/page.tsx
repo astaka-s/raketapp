@@ -8,6 +8,7 @@ import { matchWinner } from "@/lib/rules";
 import { AutoMatch, OpenMatchList } from "@/components/match-finder";
 import { HostMabar } from "@/components/host-mabar";
 import { Sparring } from "@/components/sparring";
+import { MatchTabs } from "@/components/match-tabs";
 import { RateVenueButton } from "@/components/venue-rating";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/player/match">) {
@@ -27,25 +28,25 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/player/ma
           <p className="muted">{t("match.intro")}</p>
         </div>
       </div>
-      <nav className="jump-nav" aria-label={t("match.jumpLabel")}>
-        <a href="#auto-heading">{t("match.jump.auto")}</a>
-        <a href="#open-heading">{t("match.jump.open")}</a>
-        <a href="#host-heading">{t("match.jump.host")}</a>
-        <a href="#sparring-heading">{t("match.jump.sparring")}</a>
-        <a href="#history-heading">{t("match.jump.history")}</a>
-      </nav>
       <AreaNote />
-      <div className="split">
-        <AutoMatch />
-        <Suspense fallback={null}>
-          <OpenMatchList />
-        </Suspense>
-      </div>
       <Suspense fallback={null}>
-        <HostMabar />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Sparring />
+        <MatchTabs
+          mabar={
+            <>
+              <nav className="jump-nav" aria-label={t("match.jumpLabel")}>
+                <a href="#auto-heading">{t("match.jump.auto")}</a>
+                <a href="#open-heading">{t("match.jump.open")}</a>
+                <a href="#host-heading">{t("match.jump.host")}</a>
+              </nav>
+              <div className="split">
+                <AutoMatch />
+                <OpenMatchList />
+              </div>
+              <HostMabar />
+            </>
+          }
+          sparring={<Sparring />}
+        />
       </Suspense>
       <section className="panel stack" aria-labelledby="history-heading">
         <h2 id="history-heading" className="h2">

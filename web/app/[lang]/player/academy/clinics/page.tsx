@@ -15,11 +15,12 @@ export default async function ClinicsPage({ params }: PageProps<"/[lang]/player/
     <div className="page stack-lg">
       <div className="page-head" style={{ marginBottom: 0 }}>
         <div>
-          <h1 className="display">{t("clinic.title")}</h1>
-          <p className="muted">{t("clinic.intro")}</p>
+          <h1 className="display">{t("playerAcademy.title")}</h1>
+          <p className="muted">{t("playerAcademy.intro")}</p>
         </div>
       </div>
       <AcademyTabs current="clinics" locale={locale} t={t} />
+      <p className="muted">{t("clinic.intro")}</p>
       <Suspense fallback={<LoadingLine text={t("states.loadingPage")} />}>
         <ClinicFinder />
       </Suspense>

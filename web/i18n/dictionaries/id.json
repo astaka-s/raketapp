@@ -219,7 +219,15 @@
     "full": "Penuh",
     "courtAuto": "Dipilih otomatis saat bayar",
     "assignedCourt": "Kamu main di Lapangan {court}. Pemain yang ikut main nanti ke lapangan yang sama.",
-    "splitLinks": "{others} pemain lain menerima link bayar."
+    "splitLinks": "{others} pemain lain menerima link bayar.",
+    "whenTitle": "Kapan main?",
+    "courtTitle": "Lapangan",
+    "priceShort": "Harga",
+    "resultsTitle": "Slot kosong {date}",
+    "seeResults": "Lihat hasil",
+    "freeOn": "{count} jam mulai kosong ({tz}). Ketuk jam untuk pesan.",
+    "freeTimesLabel": "Jam mulai kosong di {venue}",
+    "moreTimes": "+{n} jam lain"
   },
   "match": {
     "title": "Mabar",
@@ -307,6 +315,17 @@
       "morning": "07.00–12.00",
       "afternoon": "12.00–17.00",
       "evening": "17.00–22.00"
+    },
+    "tabsLabel": "Jenis main",
+    "tab": {
+      "mabar": {
+        "title": "Mabar",
+        "sub": "Main bareng 4 orang"
+      },
+      "sparring": {
+        "title": "Sparring",
+        "sub": "Tim lawan tim"
+      }
     }
   },
   "score": {

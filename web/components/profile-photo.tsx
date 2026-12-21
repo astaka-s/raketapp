@@ -653,14 +653,10 @@ export function ProfileBanner({ name, levelLabel }: { name: string; levelLabel: 
               alt={t("profilePhoto.alt", { name })}
               className="profile-hero-img"
             />
-            {/* eslint-disable-next-line @next/next/no-img-element -- blurred copy for the fade, decorative */}
-            <img
-              src={editor.photo.dataUrl}
-              alt=""
-              aria-hidden="true"
-              className="profile-backdrop-blur"
-              style={photoCropStyle(editor.photo.hero)}
-            />
+            <div className="profile-backdrop-blur" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- blurred copy for the fade, decorative */}
+              <img src={editor.photo.dataUrl} alt="" style={photoCropStyle(editor.photo.hero)} />
+            </div>
           </>
         ) : (
           <div className="profile-hero-empty" aria-hidden="true">

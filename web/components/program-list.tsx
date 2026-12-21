@@ -172,7 +172,6 @@ export function ProgramList({ myLevel }: { myLevel: LevelId }) {
                     {t(`levels.${p.level}`)} · {t(`programs.ages.${p.ageGroup}`)}
                   </p>
                   <h3 className="h2">{p.name}</h3>
-                  <ListingSummary info={p} venueId={p.venueId} />
                   <p>
                     {p.schedule
                       .map((s) => `${weekdayName(s.weekday, locale)} ${String(s.startHour).padStart(2, "0")}.00, ${t("common.minutes", { n: s.minutes })}`)
@@ -186,6 +185,7 @@ export function ProgramList({ myLevel }: { myLevel: LevelId }) {
                       n: p.totalSessions,
                     })}
                   </p>
+                  <ListingSummary info={p} venueId={p.venueId} />
                 </div>
                 <div className="stack-sm" style={{ textAlign: "left" }}>
                   <p className="num" style={{ fontSize: "1.6rem" }}>

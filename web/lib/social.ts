@@ -80,10 +80,10 @@ export function upcomingActivity(ids: string[], tournaments: Tournament[]): Acti
   const out: Activity[] = [];
   for (const m of openMatches)
     for (const id of m.playerIds)
-      if (who.has(id)) out.push({ key: `om-${m.id}-${id}`, who: id, kind: "openMatch", start: m.start, venueId: m.venueId, href: "/player/match#open-heading" });
+      if (who.has(id)) out.push({ key: `om-${m.id}-${id}`, who: id, kind: "openMatch", start: m.start, venueId: m.venueId, href: "/player/match?tab=mabar#open-heading" });
   for (const s of sparringPosts)
     for (const id of s.team)
-      if (who.has(id)) out.push({ key: `sp-${s.id}-${id}`, who: id, kind: "sparring", start: s.start, venueId: s.venueId, href: "/player/match#sparring-heading" });
+      if (who.has(id)) out.push({ key: `sp-${s.id}-${id}`, who: id, kind: "sparring", start: s.start, venueId: s.venueId, href: "/player/match?tab=sparring" });
   for (const c of clinics) {
     if (who.has(c.coachId)) out.push({ key: `ch-${c.id}`, who: c.coachId, kind: "clinicHost", start: c.start, venueId: c.venueId, href: `/player/academy/clinics?clinic=${c.id}` });
     for (const id of c.joined)

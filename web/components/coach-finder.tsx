@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { FilterBar, FilterReset, FilterSelect } from "./filters";
-import { PersonLink } from "./social";
+import { Avatar, PersonLink } from "./social";
 import { PROTOTYPE_NOW, SKILLS, coaches, programs, venueById, venues, type Skill } from "@/lib/data";
 import { useAddedPrograms, useClinics, useMyArea } from "@/lib/store";
 import { AreaNote } from "./area-note";
@@ -90,17 +90,22 @@ export function CoachFinder() {
           />
         )
       ) : (
-        <ul className="list">
+        <ul className="coach-cards">
           {list.map((c) => {
             const classes = allPrograms.filter((p) => p.coachIds.includes(c.id));
             const upcoming = clinics.filter((x) => x.coachId === c.id);
             return (
-              <li key={c.id} className="clinic-row">
-                <div className="stack-sm">
-                  <p className="row" style={{ gap: "var(--s2)" }}>
-                    <span className="h3"><PersonLink id={c.id} /></span>
+              <li key={c.id} className="coach-card">
+                <div className="coach-card-head">
+                  <Avatar id={c.id} />
+                  <div>
+                    <p className="h3">
+                      <PersonLink id={c.id} />
+                    </p>
                     <span className="tag">{t(`coach.employment.${c.employment}`)}</span>
-                  </p>
+                  </div>
+                </div>
+                <div className="stack-sm">
                   <p className="small">
                     {c.specialities.map((s) => t(`skills.${s as Skill}`)).join(", ")}
                   </p>
@@ -111,7 +116,7 @@ export function CoachFinder() {
                     {t("playerAcademy.offers", { classes: classes.length, clinics: upcoming.length })}
                   </p>
                 </div>
-                <div className="clinic-action">
+                <div className="btn-row">
                   <Link href={`/${locale}/player/academy/classes?coach=${c.id}`} className="btn btn-secondary btn-small">
                     {t("playerAcademy.seeClasses")}
                   </Link>

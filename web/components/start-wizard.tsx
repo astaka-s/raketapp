@@ -23,8 +23,8 @@ const CHOICES: Record<Role, Choice[]> = {
       key: "mabar",
       icon: "players",
       next: [
-        { key: "auto", href: "/player/match#auto-heading" },
-        { key: "joinOpen", href: "/player/match#open-heading" },
+        { key: "auto", href: "/player/match?tab=mabar#auto-heading" },
+        { key: "joinOpen", href: "/player/match?tab=mabar#open-heading" },
         { key: "host", href: "/player/match?start=host" },
       ],
     },
@@ -35,7 +35,7 @@ const CHOICES: Record<Role, Choice[]> = {
       key: "sparring",
       icon: "racket",
       next: [
-        { key: "acceptSparring", href: "/player/match#sparring-heading" },
+        { key: "acceptSparring", href: "/player/match?tab=sparring" },
         { key: "postSparring", href: "/player/match?start=sparring" },
       ],
     },

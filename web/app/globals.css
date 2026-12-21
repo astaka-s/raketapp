@@ -253,8 +253,7 @@ input[type="radio"],
   padding: var(--s3) var(--page-pad);
   display: flex;
   align-items: center;
-  gap: var(--s4);
-  flex-wrap: wrap;
+  gap: var(--s3);
 }
 
 .wordmark {
@@ -270,27 +269,38 @@ input[type="radio"],
   min-height: 44px;
 }
 
+/* Role, language and theme sit together in the top-right corner on one line. */
 .header-controls {
   display: flex;
   align-items: center;
-  gap: var(--s2);
-  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
 }
 
+/* "Peran" stays for screen readers; the menu shows the role itself. */
 .header-controls label {
-  font-size: 0.85rem;
-  color: var(--ink-2);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .header-select {
-  min-height: 44px;
-  background: var(--surface);
+  appearance: none;
+  height: 40px;
+  max-width: 132px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px;
   color: var(--ink);
-  border: 1.5px solid var(--line-soft);
+  border: 1px solid var(--line-soft);
   border-radius: var(--pill);
-  padding: 0 var(--s4);
+  padding: 0 28px 0 12px;
   font: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
+  text-overflow: ellipsis;
 }
 .header-select option {
   color: var(--ink);
@@ -298,14 +308,16 @@ input[type="radio"],
 }
 
 .header-btn {
-  min-height: 44px;
-  min-width: 44px;
+  position: relative;
+  height: 40px;
+  min-width: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  padding: 0 var(--s3);
-  border: 1.5px solid var(--line-soft);
+  padding: 0 10px;
+  font-size: 0.85rem;
+  border: 1px solid var(--line-soft);
   border-radius: var(--pill);
   background: var(--surface);
   color: var(--ink);
@@ -319,6 +331,16 @@ input[type="radio"],
 }
 .header-btn:active {
   transform: translateY(1px);
+}
+/* 40px to look light in the corner, 44px to tap. */
+.header-btn::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+}
+.header-btn svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* Desktop navigation: a segmented control; the current page is the dark pill. */
@@ -1642,9 +1664,14 @@ fieldset {
     color: #fff;
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
   }
-  body[data-page="home"] .app-header .header-controls > label {
+  body[data-page="home"] .app-header .header-select,
+  body[data-page="home"] .app-header .header-btn {
+    background-color: rgb(20 22 26 / 0.55);
+    border-color: rgb(255 255 255 / 0.18);
     color: #fff;
-    text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  }
+  body[data-page="home"] .app-header .header-select option {
+    color: var(--ink);
   }
   .home-page {
     margin-top: calc(-1 * var(--s6));
@@ -1672,16 +1699,24 @@ fieldset {
   .profile-backdrop .photo-fill {
     height: 100%;
   }
+  /* The mask sits on the wrapper and the blur on the image inside: Safari on iPhone drops a
+     mask set on the same element as a filter, which blurred the whole photo. The blur starts
+     around where the cards begin, so the face in the top half stays sharp. */
   .profile-backdrop-blur {
     display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 68%);
+    mask-image: linear-gradient(to bottom, transparent 50%, #000 68%);
+  }
+  .profile-backdrop-blur img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: blur(22px) saturate(1.1);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 38%, #000 58%);
-    mask-image: linear-gradient(to bottom, transparent 38%, #000 58%);
+    filter: blur(14px) saturate(1.1);
   }
   .profile-backdrop-fade {
     display: block;
@@ -1689,8 +1724,8 @@ fieldset {
     inset: 0;
     background: linear-gradient(
       to bottom,
-      transparent 44%,
-      color-mix(in srgb, var(--paper) 45%, transparent) 62%,
+      transparent 54%,
+      color-mix(in srgb, var(--paper) 45%, transparent) 68%,
       color-mix(in srgb, var(--paper) 85%, transparent) 80%,
       var(--paper) 100%
     );
@@ -2666,10 +2701,28 @@ button.mcal-cell:hover {
 .listing-terms summary {
   cursor: pointer;
   min-height: 44px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
   font-weight: 600;
   font-size: 0.9rem;
+  color: var(--court-text);
+  list-style: none;
+}
+.listing-terms summary::-webkit-details-marker {
+  display: none;
+}
+/* A chevron that turns when open, so the line reads as something to tap. */
+.listing-terms summary::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 0.15s;
+}
+.listing-terms[open] summary::after {
+  transform: rotate(180deg);
 }
 .listing-terms p,
 .listing-terms-text {
@@ -2741,4 +2794,177 @@ button.mcal-cell:hover {
 .listing-details {
   padding-bottom: var(--s4);
   border-bottom: 1px solid var(--line-soft);
+}
+
+/* Court search: when and court on the left, results on the right (stacked on phones). */
+.book-layout {
+  display: grid;
+  gap: var(--s5);
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .book-layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .book-controls {
+    position: sticky;
+    top: var(--s4);
+  }
+}
+.book-live {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-sm);
+  background: var(--tint-accent);
+  font-weight: 600;
+}
+.book-live a {
+  color: var(--court-text);
+}
+.time-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.time-chips .chip {
+  font-variant-numeric: tabular-nums;
+}
+.chip-quiet {
+  background: transparent;
+  color: var(--ink-2);
+}
+/* New results fade in so a changed date or filter shows on screen (MOTION 2: state change only). */
+.venue-results {
+  animation: results-in 0.25s ease-out;
+}
+@keyframes results-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .venue-results {
+    animation: none;
+  }
+}
+
+/* Mabar | Sparring: two big tabs; the open one is the surface card with an accent underline. */
+.match-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--paper-2);
+}
+.match-tabs button {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  min-height: 56px;
+  padding: var(--s2) var(--s4);
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.match-tabs button:hover {
+  color: var(--ink);
+}
+.match-tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--court-text);
+}
+.match-tab-title {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.match-tab-sub {
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+
+/* Numbered steps on the court search: date, court, then venue and time. */
+.step-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.step-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ball);
+  color: var(--on-ball);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+/* One card per venue: photo on top, then details and its free times. */
+.venue-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s4);
+}
+.venue-card {
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.venue-card .photo-cover {
+  max-width: none;
+  aspect-ratio: 21 / 9;
+  border-radius: 0;
+}
+.venue-card-body {
+  padding: var(--s4);
+}
+.venue-card[data-full] {
+  background: transparent;
+}
+.venue-card[data-full] h3 {
+  color: var(--ink-2);
+}
+
+/* Coach finder: one tile per coach on the paper colour inside the section card. */
+.coach-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.coach-card {
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.coach-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.coach-card-head .tag {
+  margin-top: 4px;
 }

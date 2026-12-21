@@ -219,7 +219,15 @@
     "full": "Full",
     "courtAuto": "Assigned when you pay",
     "assignedCourt": "You're on Court {court}. Players who join this game go to the same court.",
-    "splitLinks": "The other {others} players get a payment link."
+    "splitLinks": "The other {others} players get a payment link.",
+    "whenTitle": "When do you play?",
+    "courtTitle": "Court",
+    "priceShort": "Price",
+    "resultsTitle": "Free slots {date}",
+    "seeResults": "See results",
+    "freeOn": "{count} free start times ({tz}). Tap a time to book.",
+    "freeTimesLabel": "Free start times at {venue}",
+    "moreTimes": "+{n} more"
   },
   "match": {
     "title": "Mabar (play together)",
@@ -307,6 +315,17 @@
       "morning": "07:00–12:00",
       "afternoon": "12:00–17:00",
       "evening": "17:00–22:00"
+    },
+    "tabsLabel": "Ways to play",
+    "tab": {
+      "mabar": {
+        "title": "Mabar",
+        "sub": "Play with 3 others"
+      },
+      "sparring": {
+        "title": "Sparring",
+        "sub": "Team against team"
+      }
     }
   },
   "score": {

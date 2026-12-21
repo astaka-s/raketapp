@@ -16,14 +16,16 @@ import {
   venues,
   type CourtType,
 } from "@/lib/data";
-import { formatIdr, formatTzName } from "@/lib/format";
+import { formatDay, formatIdr, formatTime, formatTzName } from "@/lib/format";
 import { EmptyState } from "./states";
 import { DateStrip } from "./date-strip";
 import { VenueRatingBadge } from "./venue-rating";
+import { Segmented } from "./filters";
 
 const DURATIONS = [60, 90, 120] as const;
 const TYPES: CourtType[] = ["indoor", "outdoor", "panoramic"];
-const PRICE_CAPS = [0, 300_000, 400_000] as const;
+/** Start times shown on a venue card before "more". */
+const MAX_TIMES = 7;
 
 export function freeStarts(venueId: string, date: string, minutes: number, types: CourtType[]) {
   const venue = venues.find((v) => v.id === venueId)!;
@@ -46,8 +48,8 @@ export function BookSearch() {
   const days = nextDays(14);
   const [date, setDate] = useState(days[0]);
   const [minutes, setMinutes] = useState<number>(90);
-  const [types, setTypes] = useState<CourtType[]>([]);
-  const [cap, setCap] = useState<number>(0);
+  const [courtType, setCourtType] = useState<CourtType | "all">("all");
+  const types = useMemo<CourtType[]>(() => (courtType === "all" ? [] : [courtType]), [courtType]);
   const { venueIds: nearIds, distance } = useMyArea();
 
   const results = useMemo(
@@ -55,71 +57,65 @@ export function BookSearch() {
       // Only venues in the player's area (account setting), nearest first.
       nearIds
         .map((id) => venues.find((v) => v.id === id)!)
-        .filter((v) => cap === 0 || v.offPeakPerHour <= cap)
         .filter((v) => types.length === 0 || courtsOf(v.id).some((c) => types.includes(c.type)))
         .map((v) => ({ venue: v, starts: freeStarts(v.id, date, minutes, types) })),
-    [date, minutes, types, cap, nearIds],
+    [date, minutes, types, nearIds],
   );
 
-  const toggleType = (type: CourtType) =>
-    setTypes((cur) => (cur.includes(type) ? cur.filter((x) => x !== type) : [...cur, type]));
+  const reset = () => setCourtType("all");
 
-  const reset = () => {
-    setTypes([]);
-    setCap(0);
-  };
+  const withSlots = results.filter((r) => r.starts.length).length;
+  const dayLabel = formatDay(`${date}T05:00:00Z`, "Asia/Jakarta", locale);
 
   return (
-    <div className="split split-rev">
-      <form className="stack-lg" aria-label={t("book.filters")} onSubmit={(e) => e.preventDefault()}>
-        <fieldset className="stack-sm">
-          <legend>{t("book.date")}</legend>
+    <div className="book-layout">
+      <div className="stack-lg book-controls">
+        <section className="panel stack" aria-labelledby="when-heading">
+          <h2 id="when-heading" className="h3 step-title">
+            <span className="step-num" aria-hidden="true">1</span>
+            {t("book.whenTitle")}
+          </h2>
           <DateStrip days={days} value={date} onChange={setDate} label={t("book.date")} />
-        </fieldset>
-        <fieldset className="stack-sm">
-          <legend>{t("book.duration")}</legend>
-          <div className="segmented segmented-full">
-            {DURATIONS.map((d) => (
-              <button key={d} type="button" aria-pressed={d === minutes} onClick={() => setMinutes(d)}>
-                {t("common.minutes", { n: d })}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="stack-sm">
-          <legend>{t("book.courtType")}</legend>
-          <div className="chips">
-            {TYPES.map((type) => (
-              <button
-                key={type}
-                type="button"
-                className="chip"
-                aria-pressed={types.includes(type)}
-                onClick={() => toggleType(type)}
-              >
-                {t(`courtTypes.${type}`)}
-              </button>
-            ))}
-          </div>
-          <p className="hint">{t("book.courtTypeHint")}</p>
-        </fieldset>
-        <div className="field">
-          <label htmlFor="price-cap">{t("book.priceCap")}</label>
-          <select id="price-cap" className="select" value={cap} onChange={(e) => setCap(Number(e.target.value))}>
-            {PRICE_CAPS.map((c) => (
-              <option key={c} value={c}>
-                {c === 0 ? t("book.anyPrice") : t("book.upTo", { amount: formatIdr(c, locale) })}
-              </option>
-            ))}
-          </select>
-        </div>
-      </form>
+          <Segmented
+            full
+            label={t("book.duration")}
+            value={minutes}
+            onChange={setMinutes}
+            options={DURATIONS.map((d) => ({ value: d, label: t("common.minutes", { n: d }) }))}
+          />
+          {nearIds.length ? (
+            <p className="book-live small" aria-live="polite">
+              <span>{t("book.results", { count: withSlots })}</span>{" "}
+              <a href="#results-heading">{t("book.seeResults")}</a>
+            </p>
+          ) : null}
+        </section>
 
-      <section className="stack" aria-labelledby="results-heading" aria-live="polite">
-        <h2 id="results-heading" className="h2">
-          {t("book.results", { count: results.filter((r) => r.starts.length).length })}
-        </h2>
-        <AreaNote />
+        <section className="panel stack" aria-labelledby="court-heading">
+          <h2 id="court-heading" className="h3 step-title">
+            <span className="step-num" aria-hidden="true">2</span>
+            {t("book.courtType")}
+          </h2>
+          <Segmented
+            full
+            label={t("book.courtType")}
+            value={courtType}
+            onChange={setCourtType}
+            options={(["all", ...TYPES] as const).map((x) => ({ value: x, label: x === "all" ? t("filters.all") : t(`courtTypes.${x}`) }))}
+          />
+        </section>
+      </div>
+
+      <section className="stack" aria-labelledby="results-heading">
+        <div className="stack-sm">
+          <h2 id="results-heading" className="h3 step-title">
+            <span className="step-num" aria-hidden="true">3</span>
+            {t("book.resultsTitle", { date: dayLabel })}
+          </h2>
+          <p className="small muted">
+            {t("common.minutes", { n: minutes })} · <AreaNote inline />
+          </p>
+        </div>
         {nearIds.length === 0 ? (
           <EmptyState
             title={t("account.noAreaTitle")}
@@ -141,48 +137,52 @@ export function BookSearch() {
             }
           />
         ) : (
-          <ul className="list">
-            {results.map(({ venue, starts }) => (
-              <li key={venue.id} className="stack-sm">
-                <PhotoCover kind="venue" refId={venue.id} alt={venue.name} />
-                <div className="row-between">
-                  <div>
-                    <h3 className="h2">{venue.name}</h3>
-                    <p className="muted">
-                      {venue.area} · {formatTzName(venue.timezone, locale)} ·{" "}
-                      {t("account.kmAway", { km: Math.max(1, Math.round(distance[venue.id])) })}
-                    </p>
-                    <VenueRatingBadge venueId={venue.id} />
-                  </div>
-                  <p className="num" style={{ fontSize: "1.2rem" }}>
-                    {t("book.fromPerHour", { amount: formatIdr(venue.offPeakPerHour, locale) })}
-                  </p>
-                </div>
-                <p className="small">
-                  {courtsOf(venue.id)
-                    .map((c) => `${t("common.court")} ${c.name}: ${t(`courtTypes.${c.type}`)}`)
-                    .join(" · ")}
-                </p>
-                {starts.length ? (
+          // Keyed by the search so the list fades in again and the change is visible.
+          <ul key={`${date}-${minutes}-${courtType}`} className="venue-results">
+            {results.map(({ venue, starts }) => {
+              const shown = starts.slice(0, MAX_TIMES);
+              const href = `/${locale}/player/book/${venue.id}?date=${date}&minutes=${minutes}`;
+              return (
+                <li key={venue.id} className="venue-card" data-full={starts.length === 0 || undefined}>
+                  <PhotoCover kind="venue" refId={venue.id} alt={venue.name} />
+                  <div className="venue-card-body stack-sm">
                   <div className="row-between">
-                    <p>
-                      {t("book.freeStarts", {
-                        count: starts.length,
-                        first: `${String(starts[0].hour).padStart(2, "0")}.00`,
-                      })}
-                    </p>
-                    <Link
-                      href={`/${locale}/player/book/${venue.id}?date=${date}&minutes=${minutes}`}
-                      className="btn btn-secondary btn-small"
-                    >
-                      {t("book.seeSlots")}
-                    </Link>
+                    <div>
+                      <h3 className="h3">{venue.name}</h3>
+                      <p className="small muted">
+                        {venue.area} · {t("account.kmAway", { km: Math.max(1, Math.round(distance[venue.id])) })}
+                      </p>
+                      <VenueRatingBadge venueId={venue.id} />
+                    </div>
+                    <p className="num">{t("book.fromPerHour", { amount: formatIdr(venue.offPeakPerHour, locale) })}</p>
                   </div>
-                ) : (
-                  <p className="muted">{t("book.fullThatDay")}</p>
-                )}
-              </li>
-            ))}
+                  {starts.length ? (
+                    <div className="stack-sm">
+                      <p className="small">
+                        {t("book.freeOn", { count: starts.length, tz: formatTzName(venue.timezone, locale) })}
+                      </p>
+                      <ul className="time-chips" aria-label={t("book.freeTimesLabel", { venue: venue.name })}>
+                        {shown.map((s) => (
+                          <li key={s.hour}>
+                            <Link href={`${href}&hour=${s.hour}`} className="chip">
+                              {formatTime(atLocal(date, s.hour, venue.utcOffsetHours), venue.timezone, locale)}
+                            </Link>
+                          </li>
+                        ))}
+                        <li>
+                          <Link href={href} className="chip chip-quiet">
+                            {starts.length > MAX_TIMES ? t("book.moreTimes", { n: starts.length - MAX_TIMES }) : t("book.seeSlots")}
+                          </Link>
+                        </li>
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="small muted">{t("book.fullThatDay")}</p>
+                  )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

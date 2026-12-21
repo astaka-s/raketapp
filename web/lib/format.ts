@@ -1,12 +1,14 @@
 import { intlLocale, type Locale } from "@/i18n/config";
 
 /** Amounts are integer rupiah (AGENTS.md: money is integers). */
+/**
+ * "Rp 300.000" in Indonesian, "Rp 300,000" in English. Built by hand rather than with the
+ * currency style, because engines disagree on the space after "Rp" (Safari drops it), and
+ * a server/browser difference breaks hydration.
+ */
 export function formatIdr(amount: number, locale: Locale): string {
-  return new Intl.NumberFormat(intlLocale[locale], {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(amount);
+  const n = new Intl.NumberFormat(intlLocale[locale], { maximumFractionDigits: 0 }).format(Math.abs(amount));
+  return `${amount < 0 ? "−" : ""}Rp\u00a0${n}`;
 }
 
 /** Ratings are stored in hundredths (262 = 2.62) and shown with one decimal. */
